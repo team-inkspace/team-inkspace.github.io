@@ -33,11 +33,7 @@
     button { cursor: pointer; background: transparent; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
     button:disabled { cursor: default; opacity: 0.5; }
     .cover-pattern { position: relative; overflow: hidden; }
-    .cover-pattern::after {
-      content: ""; position: absolute; inset: 0; opacity: .35;
-      background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,.9) 1px, transparent 1px), radial-gradient(circle at 78% 68%, rgba(255,255,255,.9) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
+    .cover-pattern::after { content: none; display: none; }
     .prose p { margin: 0 0 1.15rem; line-height: 1.85; font-size: 1.075rem; color: #26251f; }
     .prose img { border-radius: 0.75rem; margin: 1.25rem 0; width: 100%; max-height: 440px; object-fit: cover; border: 1px solid var(--line); }
     .skeleton { background: #EDEEF0; }
@@ -197,7 +193,7 @@
       return { ok: true };
     }
 
-    const Sn = "team.owl.study@gmail.com";
+    const Sn = "team.inkspace@gmail.com";
     const vS = { "seed-maya": 14, "seed-james": 12, "seed-sofia": 18, "seed-admin": 24, "seed-priyanshu": 32 };
     const Ce = ["Technology", "Education", "Business", "Science", "Finance", "Lifestyle", "Creativity", "Travel", "Entertainment", "Personal Experiences"];
     const WS = { Technology: "💻", Education: "📚", Business: "💼", Science: "🔬", Finance: "💰", Lifestyle: "🌿", Creativity: "🎨", Travel: "✈️", Entertainment: "🎬", "Personal Experiences": "✨" };
@@ -283,7 +279,7 @@
     }
 
     function CoverCard({ cover = 0, title = "", category = "", image = "", large = false }) {
-      const o = Ht[cover % Ht.length], i = category ? WS[category] || "✨" : "✨";
+      const o = Ht[cover % Ht.length];
       return (
         <div className={`cover-pattern w-full ${large ? "h-56 sm:h-72" : "h-44"}`} style={{ background: o.bg }} aria-label={`Cover for ${title}`}>
           {image && <img src={image} alt={`Cover for ${title}`} className="absolute inset-0 w-full h-full object-cover" />}
@@ -291,7 +287,7 @@
           <div className="absolute inset-0 p-5 flex flex-col justify-between">
             <div className="flex justify-between items-start">
               <span className="text-[11px] tracking-[0.22em] uppercase font-semibold" style={{ color: image ? "#fff" : o.ink }}>Inkspace</span>
-              <span className="text-4xl sm:text-5xl leading-none" aria-hidden="true">{i}</span>
+              
             </div>
             <div>
               <span className="serif text-xl leading-snug mt-1 line-clamp-2 block" style={{ overflowWrap: "anywhere", color: image ? "#fff" : o.ink }}>{title}</span>
@@ -894,57 +890,62 @@
 
       const toggleLike = async (art) => {
         if (!requireAuth() || !currentUser) return;
+        const ex = dbLikes.find((l) => l.articleId === art.id && l.profileId === currentUser.id);
+        // Optimistic: update UI instantly, sync to server in background
+        if (ex) setDbLikes((prev) => prev.filter((l) => l.id !== ex.id));
+        else setDbLikes((prev) => [...prev, { id: `temp-${Date.now()}`, articleId: art.id, profileId: currentUser.id }]);
         try {
-          const ex = dbLikes.find((l) => l.articleId === art.id && l.profileId === currentUser.id);
           if (ex) await C("records.delete", { collection: "likes", id: ex.id });
           else {
-            await C("records.create", { collection: "likes", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
-            if (art.authorId !== currentUser.id) await C("records.create", { collection: "notifications", value: { toProfileId: art.authorId, toUsername: art.authorUsername || "", toName: art.authorName, actorId: currentUser.id, text: `${currentUser.name} liked “${art.title}”.`, type: "like", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
+            const created = await C("records.create", { collection: "likes", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            if (created?.id) setDbLikes((prev) => prev.map((l) => (l.id && String(l.id).startsWith("temp-") && l.articleId === art.id ? { ...l, id: created.id } : l)));
+            if (art.authorId !== currentUser.id) C("records.create", { collection: "notifications", value: { toProfileId: art.authorId, toUsername: art.authorUsername || "", toName: art.authorName, actorId: currentUser.id, text: `${currentUser.name} liked “${art.title}”.`, type: "like", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
           }
-          await syncAll();
-        } catch { setToast("Could not save like."); }
+        } catch { await syncAll(); setToast("Could not save like."); }
       };
-
       const toggleCLike = async (com) => {
         if (!requireAuth() || !currentUser) return;
+        const ex = dbCommentLikes.find((l) => l.commentId === com.id && l.profileId === currentUser.id);
+        if (ex) setDbCommentLikes((prev) => prev.filter((l) => l.id !== ex.id));
+        else setDbCommentLikes((prev) => [...prev, { id: `temp-${Date.now()}`, commentId: com.id, profileId: currentUser.id }]);
         try {
-          const ex = dbCommentLikes.find((l) => l.commentId === com.id && l.profileId === currentUser.id);
           if (ex) await C("records.delete", { collection: "comment_likes", id: ex.id });
           else {
-            await C("records.create", { collection: "comment_likes", value: { commentId: com.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
-            if (com.profileId && com.profileId !== currentUser.id) {
-              await C("records.create", { collection: "notifications", value: { toProfileId: com.profileId, toUsername: com.authorUsername || "", toName: com.authorName || "", actorId: currentUser.id, text: `${currentUser.name} liked your comment: “${String(com.text || "").slice(0, 60)}”.`, type: "comment_like", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
-            }
+            const created = await C("records.create", { collection: "comment_likes", value: { commentId: com.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            if (created?.id) setDbCommentLikes((prev) => prev.map((l) => (l.id && String(l.id).startsWith("temp-") && l.commentId === com.id ? { ...l, id: created.id } : l)));
+            if (com.profileId && com.profileId !== currentUser.id) C("records.create", { collection: "notifications", value: { toProfileId: com.profileId, toUsername: com.authorUsername || "", toName: com.authorName || "", actorId: currentUser.id, text: `${currentUser.name} liked your comment: “${String(com.text || "").slice(0, 60)}”.`, type: "comment_like", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
           }
-          await syncAll();
-        } catch { setToast("Could not save comment like."); }
+        } catch { await syncAll(); setToast("Could not save comment like."); }
       };
-
       const toggleBookmark = async (art) => {
         if (!requireAuth() || !currentUser) return;
+        const ex = dbBookmarks.find((b) => b.articleId === art.id && b.profileId === currentUser.id);
+        if (ex) setDbBookmarks((prev) => prev.filter((b) => b.id !== ex.id));
+        else setDbBookmarks((prev) => [...prev, { id: `temp-${Date.now()}`, articleId: art.id, profileId: currentUser.id }]);
+        setToast(ex ? "Removed from bookmarks." : "Saved to bookmarks.");
         try {
-          const ex = dbBookmarks.find((b) => b.articleId === art.id && b.profileId === currentUser.id);
           if (ex) await C("records.delete", { collection: "bookmarks", id: ex.id });
-          else await C("records.create", { collection: "bookmarks", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
-          await syncAll();
-          setToast(ex ? "Removed from bookmarks." : "Saved to bookmarks.");
-        } catch { setToast("Could not save bookmark."); }
+          else {
+            const created = await C("records.create", { collection: "bookmarks", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            if (created?.id) setDbBookmarks((prev) => prev.map((b) => (b.id && String(b.id).startsWith("temp-") && b.articleId === art.id ? { ...b, id: created.id } : b)));
+          }
+        } catch { await syncAll(); setToast("Could not save bookmark."); }
       };
-
       const toggleFollow = async (target) => {
         if (!requireAuth() || !currentUser || target.id === currentUser.id) return;
+        const ex = dbFollows.find((f) => f.followerId === currentUser.id && f.followingId === target.id);
+        if (ex) setDbFollows((prev) => prev.filter((f) => f.id !== ex.id));
+        else setDbFollows((prev) => [...prev, { id: `temp-${Date.now()}`, followerId: currentUser.id, followingId: target.id }]);
+        setToast(ex ? `Unfollowed ${target.name}.` : `Following ${target.name}.`);
         try {
-          const ex = dbFollows.find((f) => f.followerId === currentUser.id && f.followingId === target.id);
           if (ex) await C("records.delete", { collection: "follows", id: ex.id });
           else {
-            await C("records.create", { collection: "follows", value: { followerId: currentUser.id, followingId: target.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
-            await C("records.create", { collection: "notifications", value: { toProfileId: target.id, toUsername: target.username || "", toName: target.name, actorId: currentUser.id, text: `${currentUser.name} started following you.`, type: "follow", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
+            const created = await C("records.create", { collection: "follows", value: { followerId: currentUser.id, followingId: target.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            if (created?.id) setDbFollows((prev) => prev.map((f) => (f.id && String(f.id).startsWith("temp-") && f.followingId === target.id ? { ...f, id: created.id } : f)));
+            C("records.create", { collection: "notifications", value: { toProfileId: target.id, toUsername: target.username || "", toName: target.name, actorId: currentUser.id, text: `${currentUser.name} started following you.`, type: "follow", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
           }
-          await syncAll();
-          setToast(ex ? `Unfollowed ${target.name}.` : `Following ${target.name}.`);
-        } catch { setToast("Could not save follow."); }
+        } catch { await syncAll(); setToast("Could not save follow."); }
       };
-
       const addComment = async (aid, txt, parentId = null) => {
         if (!requireAuth() || !currentUser || !txt.trim()) return false;
         if (currentUser.restrictComment || userMeta[currentUser.id]?.restrictComment) { setToast("Your account is restricted from commenting."); return false; }
@@ -1095,7 +1096,7 @@
       const unreadCount = visibleNotifs.filter((n) => !readNotifs.includes(n.id)).length;
       const relatedArticles = activeArticle ? publishedArticles.filter((a) => a.id !== activeArticle.id && (a.category === activeArticle.category || a.authorId === activeArticle.authorId)).slice(0, 3) : [];
       const discoverArticles = useMemo(() => {
-        const list = publishedArticles.filter((a) => !(currentUser ? (a.authorId === currentUser.id || a.authorUsername === currentUser.username) : false) && (catFilter === "All" || a.category === catFilter) && (search.trim() === "" || (a.title + " " + (a.subtitle || "") + " " + a.authorName + " " + a.category).toLowerCase().includes(search.toLowerCase())));
+        const list = publishedArticles.filter((a) => (catFilter === "All" || a.category === catFilter) && (search.trim() === "" || (a.title + " " + (a.subtitle || "") + " " + a.authorName + " " + a.category).toLowerCase().includes(search.toLowerCase())));
         if (sortDiscover === "Most Liked") return [...list].sort((a, b) => likeCount(b.id) - likeCount(a.id));
         if (sortDiscover === "Most Commented") return [...list].sort((a, b) => commentCount(b.id) - commentCount(a.id));
         return list;
@@ -2259,7 +2260,7 @@
               <div className="text-center text-sm">
                 <p>Made with ❤️ by Priyanshu Sharma</p>
                 <p className="text-[var(--muted)] mt-1">© 2026 InkSpace • Your Voice. Your Stories. Your World.</p>
-                <a href={`mailto:${Sn}`} className="underline mt-1 inline-block">{Sn}</a>
+                <p className="text-[var(--muted)] mt-2">Contact us: <a href={`mailto:${Sn}`} className="underline inline-block">{Sn}</a></p>
               </div>
             </div>
           </footer>
