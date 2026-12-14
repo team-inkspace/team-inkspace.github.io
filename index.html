@@ -197,7 +197,7 @@
       return { ok: true };
     }
 
-    const Sn = "team.owl.study@gmail.com";
+    const Sn = "team.inkspace@gmail.com";
     const vS = { "seed-maya": 14, "seed-james": 12, "seed-sofia": 18, "seed-admin": 24, "seed-priyanshu": 32 };
     const Ce = ["Technology", "Education", "Business", "Science", "Finance", "Lifestyle", "Creativity", "Travel", "Entertainment", "Personal Experiences"];
     const WS = { Technology: "💻", Education: "📚", Business: "💼", Science: "🔬", Finance: "💰", Lifestyle: "🌿", Creativity: "🎨", Travel: "✈️", Entertainment: "🎬", "Personal Experiences": "✨" };
@@ -922,13 +922,28 @@
 
       const toggleBookmark = async (art) => {
         if (!requireAuth() || !currentUser) return;
+        const ex = dbBookmarks.find((b) => b.articleId === art.id && b.profileId === currentUser.id);
+        if (ex) {
+          setDbBookmarks((prev) => prev.filter((b) => b.id !== ex.id));
+          setToast("Removed from bookmarks.");
+          try {
+            await C("records.delete", { collection: "bookmarks", id: ex.id });
+          } catch {
+            setDbBookmarks((prev) => prev.some((b) => b.id === ex.id) ? prev : [...prev, ex]);
+            setToast("Could not save bookmark.");
+          }
+          return;
+        }
+
+        const bookmarkId = crypto.randomUUID?.() || String(Date.now());
+        setDbBookmarks((prev) => [...prev, { id: bookmarkId, articleId: art.id, profileId: currentUser.id }]);
+        setToast("Saved to bookmarks.");
         try {
-          const ex = dbBookmarks.find((b) => b.articleId === art.id && b.profileId === currentUser.id);
-          if (ex) await C("records.delete", { collection: "bookmarks", id: ex.id });
-          else await C("records.create", { collection: "bookmarks", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
-          await syncAll();
-          setToast(ex ? "Removed from bookmarks." : "Saved to bookmarks.");
-        } catch { setToast("Could not save bookmark."); }
+          await C("records.create", { collection: "bookmarks", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: bookmarkId });
+        } catch {
+          setDbBookmarks((prev) => prev.filter((b) => b.id !== bookmarkId));
+          setToast("Could not save bookmark.");
+        }
       };
 
       const toggleFollow = async (target) => {
