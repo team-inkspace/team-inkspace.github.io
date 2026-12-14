@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window.SUPABASE_URL = "https://hzrrbgliyqtwyfdhjaus.supabase.co";
+    window.SUPABASE_KEY = "sb_publishable_YsSTpT9YMWCGCG3rOn1pSA_99G-AKGf";
+    try {
+      window.inkspaceSupabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+    } catch (e) {
+      console.error(e);
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InkSpace</title>
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #6B7280;
+      --line: #E5E7EB;
+      --accent: #1A4D3A;
+      --accent-soft: #EFF6F1;
+      --safe-area-inset-top: 0px;
+    }
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+    a { color: inherit; text-decoration: inherit; }
+    button, input, select, textarea { font: inherit; color: inherit; margin: 0; padding: 0; }
+    button { cursor: pointer; background: transparent; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
+    button:disabled { cursor: default; opacity: 0.5; }
+    .cover-pattern { position: relative; overflow: hidden; }
+    .cover-pattern::after {
+      content: ""; position: absolute; inset: 0; opacity: .35;
+      background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,.9) 1px, transparent 1px), radial-gradient(circle at 78% 68%, rgba(255,255,255,.9) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .prose p { margin: 0 0 1.15rem; line-height: 1.85; font-size: 1.075rem; color: #26251f; }
+    .skeleton { background: #EDEEF0; }
+    .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone@7.26.0/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    window.addEventListener("error", function (e) {
+      var root = document.getElementById("root");
+      if (root && !root.dataset.mounted) {
+        root.innerHTML = '<div style="padding:24px;font-family:sans-serif"><h2>Page Error</h2><pre style="white-space:pre-wrap">' + (e.message || "Unknown error") + "</pre></div>";
+      }
+    });
+  </script>
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useMemo, useRef, Fragment } = React;
+    const { createRoot } = ReactDOM;
+
+    function Icon({ name, size = 18, className = "" }) {
+      const paths = {
+        ArrowLeft: <><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>,
+        Bell: <><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></>,
+        Bookmark: <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>,
+        ChevronDown: <path d="m6 9 6 6 6-6"/>,
+        ChevronRight: <path d="m9 18 6-6-6-6"/>,
+        Clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+        Copy: <><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></>,
+        Eye: <><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></>,
+        FileText: <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></>,
+        Flag: <><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></>,
+        Heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
+        House: <><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></>,
+        LayoutDashboard: <><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></>,
+        LifeBuoy: <><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></>,
+        LogOut: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></>,
+        Megaphone: <><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></>,
+        Menu: <><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>,
+        MessageCircle: <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>,
+        MessageSquareReply: <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m10 7-3 3 3 3"/><path d="M17 13v-1a2 2 0 0 0-2-2H7"/></>,
+        MessageSquare: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>,
+        PenLine: <><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></>,
+        Pin: <><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></>,
+        Plus: <><path d="M5 12h14"/><path d="M12 5v14"/></>,
+        Search: <><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>,
+        Settings: <><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></>,
+        Share2: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></>,
+        Shield: <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>,
+        Sparkles: <><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></>,
+        Tags: <><path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19"/><path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="6.5" cy="9.5" r=".5" fill="currentColor"/></>,
+        TrendingUp: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></>,
+        UserCog: <><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/></>,
+        Users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+        X: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>
+      };
+      return (
+        <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+          {paths[name] || null}
+        </svg>
+      );
+    }
+
+    const FALLBACK_STORE = {};
+    function getFallbackList(col) {
+      if (!FALLBACK_STORE[col]) FALLBACK_STORE[col] = [];
+      return FALLBACK_STORE[col];
+    }
+
+    async function C(action, args = {}) {
+      const sb = window.inkspaceSupabase;
+      const col = args.collection;
+      const list = col ? getFallbackList(col) : [];
+
+      if (action === "records.list") {
+        if (sb && col) {
+          try {
+            const { data, error } = await sb.from(col).select("*");
+            if (!error && Array.isArray(data)) {
+              return {
+                records: data.map((row) => {
+                  const { id, created_at, updated_at, ...rest } = row;
+                  const payload = rest.value && typeof rest.value === "object" && Object.keys(rest).length === 1 ? rest.value : rest;
+                  return { id: String(id), value: { ...payload, id: String(id) } };
+                })
+              };
+            }
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+        return { records: [...list] };
+      }
+
+      if (action === "records.create") {
+        const id = args.idempotency_key || `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const val = { ...(args.value || {}), id };
+        if (sb && col) {
+          try {
+            const { data, error } = await sb.from(col).insert([{ id, ...val }]).select().maybeSingle();
+            if (!error) {
+              const created = data || { id, ...val };
+              const { id: _id, ...clean } = created;
+              const out = { id: String(_id || id), value: { ...clean, id: String(_id || id) } };
+              list.push(out);
+              return out;
+            }
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+        const rec = { id, value: val };
+        list.push(rec);
+        return rec;
+      }
+
+      if (action === "records.replace") {
+        const id = String(args.id);
+        const val = { ...(args.value || {}), id };
+        if (sb && col) {
+          try {
+            const { data, error } = await sb.from(col).update(val).eq("id", id).select().maybeSingle();
+            if (!error) {
+              const idx = list.findIndex((r) => String(r.id) === id);
+              const out = { id, value: data || val };
+              if (idx >= 0) list[idx] = out;
+              return out;
+            }
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+        const idx = list.findIndex((r) => String(r.id) === id);
+        const rec = { id, value: val };
+        if (idx >= 0) list[idx] = rec; else list.push(rec);
+        return rec;
+      }
+
+      if (action === "records.delete") {
+        const id = String(args.id);
+        if (sb && col) {
+          try {
+            const { error } = await sb.from(col).delete().eq("id", id);
+            if (!error) {
+              const idx = list.findIndex((r) => String(r.id) === id);
+              if (idx >= 0) list.splice(idx, 1);
+              return { ok: true };
+            }
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+        const idx = list.findIndex((r) => String(r.id) === id);
+        if (idx >= 0) list.splice(idx, 1);
+        return { ok: true };
+      }
+
+      return { ok: true };
+    }
+
+    const Sn = "team.owl.study@gmail.com";
+    const vS = { "seed-maya": 14, "seed-james": 12, "seed-sofia": 18, "seed-admin": 24, "seed-priyanshu": 32 };
+    const Ce = ["Technology", "Education", "Business", "Science", "Finance", "Lifestyle", "Creativity", "Travel", "Entertainment", "Personal Experiences"];
+    const WS = { Technology: "💻", Education: "📚", Business: "💼", Science: "🔬", Finance: "💰", Lifestyle: "🌿", Creativity: "🎨", Travel: "✈️", Entertainment: "🎬", "Personal Experiences": "✨" };
+    const Ht = [
+      { name: "Forest", bg: "#DCEADF", ink: "#1A4D3A" },
+      { name: "Clay", bg: "#FDEBD7", ink: "#7A3E1D" },
+      { name: "Ink", bg: "#E5E7EB", ink: "#111827" },
+      { name: "Sea", bg: "#DCECF2", ink: "#1E4A5E" },
+      { name: "Plum", bg: "#EDE7F3", ink: "#4A2D4D" },
+      { name: "Gold", bg: "#F5EED6", ink: "#6B5A14" }
+    ];
+    const HS = [
+      { id: "seed-maya", name: "Maya Chen", username: "mayachen", bio: "Essayist writing about attention, work, and the quiet choices that shape a life.", website: "mayachen.example", joined: "Mar 2024" },
+      { id: "seed-james", name: "James Okafor", username: "jamesokafor", bio: "Teacher and writer exploring learning, cities, and how communities remember.", website: "jameswrites.example", joined: "Jan 2024" },
+      { id: "seed-sofia", name: "Sofia Reyes", username: "sofiareyes", bio: "Traveller and food writer. Notes from kitchens, markets, and long train rides.", website: "sofiareyes.example", joined: "Jun 2024" },
+      { id: "seed-admin", name: "Inkspace Team", username: "admin", bio: "Editors keeping the community welcoming and the stories easy to find.", website: "inkspace.example", joined: "Jan 2024", role: "admin", email: Sn },
+      { id: "seed-priyanshu", name: "Priyanshu Sharma", username: "priyanshu", bio: "Student, aspiring entrepreneur, technology enthusiast, and passionate creator who loves turning ideas into reality.", website: "inkspace.example", joined: "Feb 2026", role: "admin", email: Sn }
+    ];
+    const Cc = [
+      { id: "seed-1", title: "The Quiet Power of a Slow Morning", subtitle: "Attention is a craft. It begins before the first notification.", content: "There is a small hour before the day asks anything of us. The kettle is loud, the light is low, and the mind is still deciding what it wants to notice.\n\nI used to fill that hour. I filled it with headlines, messages, and the low hum of other people’s urgency. I told myself I was catching up. In truth, I was giving the day away before it had begun.\n\nA slow morning is not a luxury. It is a decision about sequence. When we choose one thing first — a page, a walk, a single honest sentence — we teach ourselves that attention can be directed rather than auctioned.", category: "Lifestyle", tags: ["attention", "habits"], cover: 0, authorId: "seed-maya", authorName: "Maya Chen", authorUsername: "mayachen", createdAt: "2026-02-08", status: "published", views: 1840 },
+      { id: "seed-2", title: "What a Classroom Taught Me About Listening", subtitle: "Students do not need faster answers. They need room to think aloud.", content: "On a Tuesday in October, a student asked a question I could not answer cleanly. The room went quiet in the way rooms do when everyone is waiting for the adult to rescue them.\n\nI did not rescue them. I wrote the question on the board and asked what we would need to know in order to answer it well.", category: "Education", tags: ["teaching", "listening"], cover: 3, authorId: "seed-james", authorName: "James Okafor", authorUsername: "jamesokafor", createdAt: "2026-02-05", status: "published", views: 1290 },
+      { id: "seed-3", title: "A Market, a Recipe, and a City’s Memory", subtitle: "Some histories are not kept in museums. They are kept in kitchens.", content: "The market opens before sunrise. Crates arrive, voices rise, and a woman at the third stall arranges tomatoes the way her mother did — not for beauty, but for memory.", category: "Travel", tags: ["food", "cities"], cover: 1, authorId: "seed-sofia", authorName: "Sofia Reyes", authorUsername: "sofiareyes", createdAt: "2026-02-02", status: "published", views: 2140 }
+    ];
+    const Ak = [
+      { id: "sc1", articleId: "seed-1", profileId: "seed-james", authorName: "James Okafor", authorUsername: "jamesokafor", text: "This stayed with me. I tried one quiet page before checking messages today.", createdAt: "2026-02-09" },
+      { id: "sc2", articleId: "seed-3", profileId: "seed-maya", authorName: "Maya Chen", authorUsername: "mayachen", text: "“Your hands will tell you” is the best writing advice disguised as cooking advice.", createdAt: "2026-02-03" }
+    ];
+
+    function Wt(n) { return Math.max(1, Math.round(String(n || "").split(/\s+/).length / 200)); }
+    function Pk(n) { return String(n || "?").split(" ").map((e) => e[0]).slice(0, 2).join("").toUpperCase(); }
+    function Hn(n) {
+      if (!n) return "";
+      let e = new Date(String(n) + (String(n).length <= 10 ? "T12:00:00" : ""));
+      return isNaN(e.getTime()) ? String(n) : e.toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" });
+    }
+    function Pn() { return new Date().toISOString().slice(0, 10); }
+    function cr(n) {
+      let e = 0;
+      for (let l = 0; l < n.length; l++) e = (e * 31 + n.charCodeAt(l)) >>> 0;
+      return `-${e.toString(36)}-${n.length}`;
+    }
+    function Qc(n) {
+      let e = 0;
+      if (n.length >= 8) e++;
+      if (n.length >= 12) e++;
+      if (/[A-Z]/.test(n) && /[a-z]/.test(n)) e++;
+      if (/\d/.test(n)) e++;
+      if (/[^A-Za-z0-9]/.test(n)) e++;
+      return Math.min(4, e);
+    }
+    function fn() { return `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; }
+
+    function CoverCard({ cover = 0, title = "", category = "", large = false }) {
+      let o = Ht[cover % Ht.length], i = category ? WS[category] || "✨" : "✨";
+      return (
+        <div className={`cover-pattern w-full ${large ? "h-56 sm:h-72" : "h-44"}`} style={{ background: o.bg }} aria-label={`Cover for ${title}`}>
+          <div className="absolute inset-0 p-5 flex flex-col justify-between">
+            <div className="flex justify-between items-start">
+              <span className="text-[11px] tracking-[0.22em] uppercase font-semibold" style={{ color: o.ink }}>Inkspace</span>
+              <span className="text-4xl sm:text-5xl leading-none" aria-hidden="true">{i}</span>
+            </div>
+            <div>
+              <span className="serif text-xl leading-snug mt-1 line-clamp-2 block" style={{ overflowWrap: "anywhere", color: o.ink }}>{title}</span>
+              {category && <span className="inline-block mt-2 text-[11px] bg-white/70 px-2 py-1 rounded-full" style={{ color: o.ink }}>{category}</span>}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Avatar({ name, size = 40, color }) {
+      return (
+        <div className="shrink-0 rounded-full text-white flex items-center justify-center font-semibold" style={{ width: size, height: size, fontSize: size * 0.36, background: color || "var(--accent)" }}>
+          {Pk(name || "?")}
+        </div>
+      );
+    }
+
+    function RichText({ text = "" }) {
+      let e = String(text).split("\n"), l = [], r = [], o = [];
+      let flushLists = () => {
+        if (r.length) { l.push(<ul key={`ul-${l.length}`} className="list-disc pl-6 mb-4 space-y-1">{r.map((c, h) => <li key={h}>{c}</li>)}</ul>); r = []; }
+        if (o.length) { l.push(<ol key={`ol-${l.length}`} className="list-decimal pl-6 mb-4 space-y-1">{o.map((c, h) => <li key={h}>{c}</li>)}</ol>); o = []; }
+      };
+      let inline = (c) => {
+        let W = c.split(/(\*\*[^*]+\*\*|\*[^*]+\*|__[^_]+__|\[[^\]]+\]\([^)]+\))/g);
+        return W.map((V, A) => {
+          if (V.startsWith("**") && V.endsWith("**")) return <strong key={A}>{V.slice(2, -2)}</strong>;
+          if (V.startsWith("*") && V.endsWith("*")) return <em key={A}>{V.slice(1, -1)}</em>;
+          if (V.startsWith("__") && V.endsWith("__")) return <u key={A}>{V.slice(2, -2)}</u>;
+          let q = V.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+          if (q) return <a key={A} className="underline" href={q[2]} target="_blank" rel="noopener">{q[1]}</a>;
+          return <span key={A}>{V}</span>;
+        });
+      };
+      e.forEach((c, h) => {
+        if (c.startsWith("## ")) { flushLists(); l.push(<h2 key={h} className="serif text-2xl mt-7 mb-3">{inline(c.slice(3))}</h2>); }
+        else if (c.startsWith("> ")) { flushLists(); l.push(<blockquote key={h} className="border-l-2 border-[var(--accent)] pl-4 italic my-5 text-lg">{inline(c.slice(2))}</blockquote>); }
+        else if (c.startsWith("- ")) { r.push(inline(c.slice(2))); }
+        else if (/^\d+\.\s/.test(c)) { o.push(inline(c.replace(/^\d+\.\s/, ""))); }
+        else if (c.trim() === "") { flushLists(); }
+        else { flushLists(); l.push(<p key={h}>{inline(c)}</p>); }
+      });
+      flushLists();
+      return <div className="prose">{l}</div>;
+    }
+
+    function App() {
+      const [loading, setLoading] = useState(true);
+      const [nav, setNav] = useState({ page: "home" });
+      const [search, setSearch] = useState("");
+      const [catFilter, setCatFilter] = useState("All");
+      const [sortExplore, setSortExplore] = useState("Latest");
+      const [sortDiscover, setSortDiscover] = useState("Latest");
+      const [mobileMenu, setMobileMenu] = useState(false);
+      const [profileModal, setProfileModal] = useState(false);
+      const [reportReason, setReportReason] = useState("");
+      const [toast, setToast] = useState("");
+      const [formErr, setFormErr] = useState("");
+      const [busy, setBusy] = useState(false);
+      const [copied, setCopied] = useState(false);
+      const [copiedId, setCopiedId] = useState(null);
+      const [commentBox, setCommentBox] = useState("");
+      const [newProf, setNewProf] = useState({ name: "", username: "", bio: "", website: "", email: "" });
+      const [searchOpen, setSearchOpen] = useState(false);
+      const [authTab, setAuthTab] = useState("signin");
+      const [authMode, setAuthMode] = useState("auth");
+      const [loginId, setLoginId] = useState("");
+      const [loginPw, setLoginPw] = useState("");
+      const [rememberMe, setRememberMe] = useState(true);
+      const [showLoginPw, setShowLoginPw] = useState(false);
+      const [reg, setReg] = useState({ name: "", username: "", email: "", password: "", confirm: "", bio: "", agree: false });
+      const [showRegPw, setShowRegPw] = useState(false);
+      const [showRegConfirm, setShowRegConfirm] = useState(false);
+      const [authErr, setAuthErr] = useState("");
+      const [resetEmail, setResetEmail] = useState("");
+      const [resetSent, setResetSent] = useState(false);
+      const [newPw, setNewPw] = useState("");
+      const [confirmNewPw, setConfirmNewPw] = useState("");
+      const [step, setStep] = useState(1);
+      const [interests, setInterests] = useState([]);
+      const [avatarColor, setAvatarColor] = useState("#1A4D3A");
+      const [bookmarkTab, setBookmarkTab] = useState("readlater");
+      const [readNotifs, setReadNotifs] = useState([]);
+      const [deletedNotifs, setDeletedNotifs] = useState([]);
+      const [scrollPct, setScrollPct] = useState(0);
+      const [shareMenuId, setShareMenuId] = useState(null);
+      const [settingsForm, setSettingsForm] = useState({ name: "", bio: "", website: "", currentPw: "", newPw: "", confirmPw: "", emailNotif: true, followerNotif: true, commentNotif: true, isPrivate: false });
+      const [settingsMsg, setSettingsMsg] = useState("");
+      const [confirmDelAcc, setConfirmDelAcc] = useState(false);
+      const [personalized, setPersonalized] = useState(false);
+      const [editProfForm, setEditProfForm] = useState({ name: "", bio: "", website: "", email: "" });
+      const [editProfOpen, setEditProfOpen] = useState(false);
+      const [reportArticleId, setReportArticleId] = useState(null);
+      const [dashTab, setDashTab] = useState("latest");
+      const [adminTab, setAdminTab] = useState("overview");
+      const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+      const [adminUnlocked, setAdminUnlocked] = useState(false);
+      const [adminEmailInput, setAdminEmailInput] = useState("");
+      const [adminLoginErr, setAdminLoginErr] = useState("");
+
+      const [title, setTitle] = useState("");
+      const [subtitle, setSubtitle] = useState("");
+      const [content, setContent] = useState("");
+      const [category, setCategory] = useState("Technology");
+      const [tagsInput, setTagsInput] = useState("");
+      const [coverIdx, setCoverIdx] = useState(0);
+      const [editingId, setEditingId] = useState(null);
+      const [saveStatus, setSaveStatus] = useState("Not saved yet");
+
+      const [dbProfiles, setDbProfiles] = useState([]);
+      const [dbArticles, setDbArticles] = useState([]);
+      const [dbComments, setDbComments] = useState([]);
+      const [dbCommentLikes, setDbCommentLikes] = useState([]);
+      const [dbLikes, setDbLikes] = useState([]);
+      const [dbBookmarks, setDbBookmarks] = useState([]);
+      const [dbFollows, setDbFollows] = useState([]);
+      const [dbNotifs, setDbNotifs] = useState([]);
+      const [dbReports, setDbReports] = useState([]);
+      const [currentProfileId, setCurrentProfileId] = useState(null);
+      const [expandedComments, setExpandedComments] = useState([]);
+      const [replyingTo, setReplyingTo] = useState(null);
+      const [replyText, setReplyText] = useState("");
+      const [quickComment, setQuickComment] = useState("");
+      const [activeCommentArt, setActiveCommentArt] = useState(null);
+      const [hiddenSeedArticles, setHiddenSeedArticles] = useState([]);
+      const [deletedSeedComments, setDeletedSeedComments] = useState([]);
+      const [suspendedRows, setSuspendedRows] = useState([]);
+      const [discoverCount, setDiscoverCount] = useState(6);
+      const [homeCount, setHomeCount] = useState(6);
+      const [exploreCount, setExploreCount] = useState(6);
+      const editorRef = useRef(null);
+
+      const [auditLog, setAuditLog] = useState([]);
+      const [userMeta, setUserMeta] = useState({});
+      const [artMeta, setArtMeta] = useState({});
+      const [artOverride, setArtOverride] = useState({});
+      const [userFilterQ, setUserFilterQ] = useState("");
+      const [userYearFilter, setUserYearFilter] = useState("All");
+      const [artFilterQ, setArtFilterQ] = useState("");
+      const [artCatFilter, setArtCatFilter] = useState("All");
+      const [artAuthorFilter, setArtAuthorFilter] = useState("All");
+      const [modKind, setModKind] = useState("Reported Articles");
+      const [commentFilterQ, setCommentFilterQ] = useState("");
+      const [catsList, setCatsList] = useState(() => Ce.map((t, f) => ({ id: `cat-${f}`, name: t, description: `Stories about ${t.toLowerCase()} from the InkSpace community.`, color: Ht[f % Ht.length].bg, featured: f < 4, trending: f < 3, order: f })));
+      const [catName, setCatName] = useState("");
+      const [catDesc, setCatDesc] = useState("");
+      const [catColor, setCatColor] = useState("#DCEADF");
+      const [editingCatId, setEditingCatId] = useState(null);
+      const [homeCfg, setHomeCfg] = useState({
+        heroHeading: "A home for thoughtful writing",
+        heroSubtitle: "InkSpace — Your Voice. Your Stories. Your World. Write, publish, and discover stories that matter.",
+        featuredIds: [], trendingIds: [], pinnedIds: [], popularAuthorIds: [],
+        sectionOrder: ["hero", "featured", "trending", "latest", "topics", "writers", "cta"],
+        sectionVisible: { hero: true, featured: true, trending: true, latest: true, topics: true, writers: true, cta: true },
+        featuredCategories: [], announcement: "", announcementVisible: false
+      });
+      const [annTitle, setAnnTitle] = useState("");
+      const [annMsg, setAnnMsg] = useState("");
+      const [annAud] = useState("All Users");
+      const [announcements, setAnnouncements] = useState([]);
+      const [verRequests, setVerRequests] = useState([
+        { id: "v1", name: "Maya Chen", username: "mayachen", reason: "I publish weekly essays on attention and habits.", date: "2026-02-10", status: "Pending" },
+        { id: "v2", name: "Sofia Reyes", username: "sofiareyes", reason: "I write travel and food stories from real journeys.", date: "2026-02-11", status: "Pending" }
+      ]);
+      const [verHistory, setVerHistory] = useState([]);
+      const [tickets, setTickets] = useState([
+        { id: "t1", type: "Bug", title: "Cover image looks stretched on mobile", from: "Maya Chen", message: "On a small phone the cover title overlaps.", status: "Open", replies: [], date: "2026-02-10" },
+        { id: "t2", type: "Feedback", title: "Love the Discover feed", from: "Sofia Reyes", message: "The comment threads make it easy to join in.", status: "Open", replies: [], date: "2026-02-11" }
+      ]);
+      const [ticketFilter, setTicketFilter] = useState("All");
+      const [siteCfg, setSiteCfg] = useState({ siteName: "InkSpace", tagline: "Your Voice. Your Stories. Your World.", logoText: "INKSPACE", maintenance: false, contactEmail: Sn });
+      const [savedSite, setSavedSite] = useState(false);
+      const [loginLogs] = useState([
+        { id: "l1", email: Sn, at: "Today, 09:12", status: "Success" },
+        { id: "l2", email: "unknown@example.com", at: "Yesterday, 22:05", status: "Failed" }
+      ]);
+      const [teamList] = useState([{ id: "tm1", email: Sn, name: "Priyanshu Sharma", role: "Super Admin" }]);
+      const [extraReports, setExtraReports] = useState([
+        { id: "er1", kind: "Reported Comments", item: "Comment on “The Quiet Power of a Slow Morning”", reporter: "Maya Chen", reason: "Comment felt dismissive.", date: "2026-02-11" },
+        { id: "er2", kind: "Spam", item: "Article “Small Businesses and the Long Game”", reporter: "James Okafor", reason: "Suspected spam link.", date: "2026-02-09" }
+      ]);
+      const [settingsRecords, setSettingsRecords] = useState([]);
+
+      const allProfiles = useMemo(() => {
+        const m = new Map();
+        HS.forEach((p) => m.set(p.id, p));
+        dbProfiles.forEach((p) => m.set(p.id, p));
+        return [...m.values()];
+      }, [dbProfiles]);
+
+      const currentUser = allProfiles.find((p) => p.id === currentProfileId) || null;
+      const suspendedIds = useMemo(() => suspendedRows.map((r) => r.profileId), [suspendedRows]);
+      const isAdmin = (currentUser ? currentUser.email === Sn : false) || adminUnlocked;
+      const followerCount = (pid) => (vS[pid] || 0) + dbFollows.filter((f) => f.followingId === pid).length;
+      const isVerified = (p) => !!p && (p.email === Sn || !!userMeta[p.id]?.verified || followerCount(p.id) > 10);
+
+      const renderBadge = (pid) => {
+        const p = allProfiles.find((x) => x.id === pid);
+        if (!p || !isVerified(p)) return null;
+        return (
+          <span className="inline-flex items-center gap-1 align-middle">
+            <span className="inline-flex w-4 h-4 rounded-full bg-blue-600 text-white items-center justify-center text-[10px] leading-none shrink-0">✓</span>
+            {p.email === Sn && <span className="text-[10px] font-bold tracking-wide bg-[var(--ink)] text-white px-1.5 py-0.5 rounded-full">ADMIN</span>}
+          </span>
+        );
+      };
+
+      const allArticles = useMemo(() => {
+        const m = new Map();
+        Cc.forEach((a) => m.set(a.id, a));
+        dbArticles.forEach((a) => m.set(a.id, a));
+        return [...m.values()].map((a) => ({ ...a, ...(artOverride[a.id] || {}) })).filter((a) => !hiddenSeedArticles.includes(a.id)).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      }, [dbArticles, hiddenSeedArticles, artOverride]);
+
+      const publishedArticles = useMemo(() => allArticles.filter((a) => a.status === "published" && artMeta[a.id]?.visibility !== "Hidden"), [allArticles, artMeta]);
+      const allComments = useMemo(() => [...Ak, ...dbComments].filter((c) => !deletedSeedComments.includes(c.id)).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))), [dbComments, deletedSeedComments]);
+
+      const logAction = (actionText) => {
+        const entry = { id: fn(), action: actionText, at: new Date().toLocaleString() };
+        setAuditLog((prev) => [entry, ...prev].slice(0, 80));
+        setToast("Action saved");
+        C("records.create", { collection: "admin_audit", value: { action: actionText, at: entry.at }, idempotency_key: entry.id }).catch(() => {});
+      };
+
+      const saveHomeOrSite = async (key, val) => {
+        try {
+          const existing = settingsRecords.find((r) => r.key === key);
+          if (existing) await C("records.replace", { collection: "admin_settings", id: existing.id, value: { key, value: val } });
+          else {
+            const created = await C("records.create", { collection: "admin_settings", value: { key, value: val }, idempotency_key: `admin-${key}` });
+            setSettingsRecords((prev) => [...prev, { id: created.id, key }]);
+          }
+        } catch {}
+      };
+
+      const syncAll = async () => {
+        const listCol = (col) => C("records.list", { collection: col }).catch(() => ({ records: [] }));
+        const [pRes, aRes, cRes, clRes, lRes, bRes, fRes, nRes, rRes, sRes, setRes] = await Promise.all([
+          listCol("profiles"), listCol("articles"), listCol("comments"), listCol("comment_likes"),
+          listCol("likes"), listCol("bookmarks"), listCol("follows"), listCol("notifications"),
+          listCol("reports"), listCol("suspended_profiles"), listCol("admin_settings")
+        ]);
+        setDbProfiles(pRes.records.map((z) => z.value));
+        setDbArticles(aRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbComments(cRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbCommentLikes(clRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbLikes(lRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbBookmarks(bRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbFollows(fRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbNotifs(nRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setDbReports(rRes.records.map((z) => ({ ...z.value, id: z.id })));
+        setSuspendedRows(sRes.records.map((z) => ({ id: z.id, profileId: z.value.profileId })));
+        const parsedSet = setRes.records.map((z) => ({ id: z.id, key: z.value.key, value: z.value.value }));
+        setSettingsRecords(parsedSet.map((z) => ({ id: z.id, key: z.key })));
+        const hItem = parsedSet.find((z) => z.key === "homepage");
+        if (hItem && hItem.value) setHomeCfg(hItem.value);
+        const sItem = parsedSet.find((z) => z.key === "siteSettings");
+        if (sItem && sItem.value) setSiteCfg(sItem.value);
+      };
+
+      useEffect(() => {
+        document.getElementById("root").dataset.mounted = "1";
+        (async () => {
+          try { await syncAll(); } catch {}
+          setLoading(false);
+        })();
+      }, []);
+
+      useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(""), 3500);
+        return () => clearTimeout(t);
+      }, [toast]);
+
+      useEffect(() => { setDiscoverCount(6); setExploreCount(6); }, [search, catFilter, sortDiscover, sortExplore]);
+
+      useEffect(() => {
+        const onScroll = () => {
+          const el = document.documentElement;
+          const max = el.scrollHeight - el.clientHeight;
+          setScrollPct(max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 0);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+        return () => window.removeEventListener("scroll", onScroll);
+      }, [nav.page]);
+
+      const go = (nextNav) => { setNav(nextNav); setMobileMenu(false); setSearchOpen(false); setAdminMenuOpen(false); window.scrollTo({ top: 0 }); };
+      const likeCount = (aid) => dbLikes.filter((l) => l.articleId === aid).length + (String(aid).startsWith("seed-") ? [6, 4, 9][Number(String(aid).slice(5)) - 1] || 2 : 0);
+      const commentCount = (aid) => allComments.filter((c) => c.articleId === aid).length;
+      const cLikeCount = (cid) => dbCommentLikes.filter((l) => l.commentId === cid).length;
+      const isLiked = (aid) => currentUser ? dbLikes.some((l) => l.articleId === aid && l.profileId === currentUser.id) : false;
+      const isCLiked = (cid) => currentUser ? dbCommentLikes.some((l) => l.commentId === cid && l.profileId === currentUser.id) : false;
+      const isBookmarked = (aid) => currentUser ? dbBookmarks.some((b) => b.articleId === aid && b.profileId === currentUser.id) : false;
+      const isFollowing = (targetId) => currentUser ? dbFollows.some((f) => f.followerId === currentUser.id && f.followingId === targetId) : false;
+      const requireAuth = () => { if (!currentUser) { openAuth("signin"); return false; } return true; };
+      const openAuth = (tab = "signin") => { setAuthTab(tab); setAuthMode("auth"); setAuthErr(""); setProfileModal(false); go({ page: "auth" }); };
+
+      const handleQuickProfile = async (e) => {
+        e.preventDefault();
+        setFormErr("");
+        if (!newProf.name.trim() || !newProf.username.trim()) { setFormErr("Enter a display name and a username."); return; }
+        if (allProfiles.some((p) => p.username.toLowerCase() === newProf.username.trim().toLowerCase())) { setFormErr("That username is already in use."); return; }
+        setBusy(true);
+        try {
+          const created = await C("records.create", {
+            collection: "profiles",
+            value: { id: "", name: newProf.name.trim(), username: newProf.username.trim().replace(/^@/, ""), bio: newProf.bio.trim(), website: newProf.website.trim(), email: newProf.email.trim(), joined: new Date().toLocaleDateString(void 0, { month: "short", year: "numeric" }), role: "author" },
+            idempotency_key: crypto.randomUUID?.() || String(Date.now())
+          });
+          const p = { ...created.value, id: created.id };
+          setDbProfiles((prev) => [...prev, p]);
+          setCurrentProfileId(p.id);
+          setProfileModal(false);
+          setNewProf({ name: "", username: "", bio: "", website: "", email: "" });
+          setToast(`Welcome, ${p.name}.`);
+        } catch (err) {
+          setFormErr(err.message || "Could not save profile.");
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      const handleSignUp = async (e) => {
+        e.preventDefault();
+        setAuthErr("");
+        const n = reg.name.trim(), uName = reg.username.trim().replace(/^@/, ""), em = reg.email.trim().toLowerCase();
+        if (n.length < 2) { setAuthErr("Enter your full name."); return; }
+        if (uName.length < 3) { setAuthErr("Username must be at least 3 characters."); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setAuthErr("Enter a valid email address."); return; }
+        if (reg.password.length < 8) { setAuthErr("Password must be at least 8 characters."); return; }
+        if (reg.password !== reg.confirm) { setAuthErr("Passwords do not match."); return; }
+        if (!reg.agree) { setAuthErr("Please agree to the Terms to continue."); return; }
+        if (allProfiles.some((p) => p.username.toLowerCase() === uName.toLowerCase())) { setAuthErr("Username already taken."); return; }
+        if (allProfiles.some((p) => (p.email || "").toLowerCase() === em)) { setAuthErr("An account with that email already exists."); return; }
+        setBusy(true);
+        try {
+          const payload = { id: "", name: n, username: uName, bio: reg.bio.trim(), website: "", email: em, joined: new Date().toLocaleDateString(void 0, { month: "short", year: "numeric" }), role: em === Sn ? "admin" : "author", passwordHash: cr(reg.password) };
+          const res = await C("records.create", { collection: "profiles", value: payload, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+          const created = { ...res.value, id: res.id };
+          setDbProfiles((prev) => [...prev, created]);
+          setCurrentProfileId(created.id);
+          setToast(`Welcome to InkSpace, ${created.name}!`);
+          setStep(1); setInterests([]); setAvatarColor("#1A4D3A");
+          go({ page: "onboarding" });
+        } catch (err) {
+          setAuthErr(err.message || "Could not create account.");
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      const handleSignIn = async (e) => {
+        e.preventDefault();
+        setAuthErr("");
+        const qId = loginId.trim().toLowerCase();
+        if (!qId || !loginPw) { setAuthErr("Enter your email or username and password."); return; }
+        const found = allProfiles.find((p) => (p.email || "").toLowerCase() === qId || p.username.toLowerCase() === qId || p.name.toLowerCase() === qId);
+        if (!found) { setAuthErr("No account found for that email or username."); return; }
+        if (found.passwordHash && found.passwordHash !== cr(loginPw)) { setAuthErr("Incorrect password."); return; }
+        setCurrentProfileId(found.id);
+        setToast(`Welcome back, ${found.name}.`);
+        go({ page: "dashboard" });
+      };
+
+      const handleForgot = (e) => {
+        e.preventDefault();
+        setAuthErr("");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail.trim())) { setAuthErr("Enter a valid email address."); return; }
+        setResetSent(true);
+        setToast(`Reset link sent to ${resetEmail.trim()}.`);
+      };
+
+      const handleResetPw = async (e) => {
+        e.preventDefault();
+        setAuthErr("");
+        if (newPw.length < 8) { setAuthErr("New password must be at least 8 characters."); return; }
+        if (newPw !== confirmNewPw) { setAuthErr("Passwords do not match."); return; }
+        const found = allProfiles.find((p) => (p.email || "").toLowerCase() === resetEmail.trim().toLowerCase());
+        if (found && !found.id.startsWith("seed-")) {
+          try { await C("records.replace", { collection: "profiles", id: found.id, value: { ...found, passwordHash: cr(newPw) } }); await syncAll(); }
+          catch { setAuthErr("Could not update password."); return; }
+        }
+        setToast("Password updated.");
+        setAuthMode("auth"); setAuthTab("signin"); setResetSent(false); setNewPw(""); setConfirmNewPw("");
+      };
+
+      const openSettings = () => {
+        if (!currentUser) { openAuth("signin"); return; }
+        setSettingsForm({ name: currentUser.name, bio: currentUser.bio || "", website: currentUser.website || "", currentPw: "", newPw: "", confirmPw: "", emailNotif: currentUser.notifyEmail !== false, followerNotif: currentUser.notifyFollower !== false, commentNotif: currentUser.notifyComments !== false, isPrivate: !!currentUser.isPrivate });
+        setConfirmDelAcc(false); setSettingsMsg("");
+        go({ page: "settings" });
+      };
+
+      const saveSettings = async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        setSettingsMsg("");
+        if (settingsForm.newPw) {
+          if (settingsForm.newPw.length < 8) { setSettingsMsg("New password must be at least 8 characters."); return; }
+          if (settingsForm.newPw !== settingsForm.confirmPw) { setSettingsMsg("New passwords do not match."); return; }
+        }
+        setBusy(true);
+        try {
+          const updated = { ...currentUser, name: settingsForm.name.trim() || currentUser.name, bio: settingsForm.bio, website: settingsForm.website, avatarColor, notifyEmail: settingsForm.emailNotif, notifyFollower: settingsForm.followerNotif, notifyComments: settingsForm.commentNotif, isPrivate: settingsForm.isPrivate, ...(settingsForm.newPw ? { passwordHash: cr(settingsForm.newPw) } : {}) };
+          if (currentUser.id.startsWith("seed-")) {
+            const nid = `saved-${currentUser.id}`;
+            setDbProfiles((prev) => [...prev, { ...updated, id: nid }]);
+            setCurrentProfileId(nid);
+          } else {
+            await C("records.replace", { collection: "profiles", id: currentUser.id, value: updated });
+            await syncAll();
+          }
+          setSettingsMsg("Settings saved.");
+          setToast("Profile settings saved.");
+        } catch { setSettingsMsg("Settings could not be saved."); }
+        finally { setBusy(false); }
+      };
+
+      const deleteAccount = async () => {
+        if (!currentUser) return;
+        if (!confirmDelAcc) { setConfirmDelAcc(true); return; }
+        try {
+          if (!currentUser.id.startsWith("seed-")) await C("records.delete", { collection: "profiles", id: currentUser.id });
+          setDbProfiles((prev) => prev.filter((p) => p.id !== currentUser.id));
+          setCurrentProfileId(null); setConfirmDelAcc(false);
+          setToast("Account removed.");
+          go({ page: "home" });
+        } catch { setToast("Could not remove account."); }
+      };
+
+      const finishOnboarding = async () => {
+        if (!currentUser) { go({ page: "home" }); return; }
+        try {
+          const updated = { ...currentUser, avatarColor, interests };
+          if (currentUser.id.startsWith("seed-")) {
+            const nid = `saved-${currentUser.id}`;
+            setDbProfiles((prev) => [...prev, { ...updated, id: nid }]);
+            setCurrentProfileId(nid);
+          } else {
+            await C("records.replace", { collection: "profiles", id: currentUser.id, value: updated });
+            await syncAll();
+          }
+        } catch {}
+        setPersonalized(true);
+        setToast("Your feed is personalized.");
+        go({ page: "home" });
+      };
+
+      const toggleLike = async (art) => {
+        if (!requireAuth() || !currentUser) return;
+        try {
+          const ex = dbLikes.find((l) => l.articleId === art.id && l.profileId === currentUser.id);
+          if (ex) await C("records.delete", { collection: "likes", id: ex.id });
+          else {
+            await C("records.create", { collection: "likes", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            if (art.authorId !== currentUser.id) await C("records.create", { collection: "notifications", value: { toName: art.authorName, text: `${currentUser.name} liked “${art.title}”.`, type: "like", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
+          }
+          await syncAll();
+        } catch { setToast("Could not save like."); }
+      };
+
+      const toggleCLike = async (com) => {
+        if (!requireAuth() || !currentUser) return;
+        try {
+          const ex = dbCommentLikes.find((l) => l.commentId === com.id && l.profileId === currentUser.id);
+          if (ex) await C("records.delete", { collection: "comment_likes", id: ex.id });
+          else await C("records.create", { collection: "comment_likes", value: { commentId: com.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+          await syncAll();
+        } catch { setToast("Could not save comment like."); }
+      };
+
+      const toggleBookmark = async (art) => {
+        if (!requireAuth() || !currentUser) return;
+        try {
+          const ex = dbBookmarks.find((b) => b.articleId === art.id && b.profileId === currentUser.id);
+          if (ex) await C("records.delete", { collection: "bookmarks", id: ex.id });
+          else await C("records.create", { collection: "bookmarks", value: { articleId: art.id, profileId: currentUser.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+          await syncAll();
+          setToast(ex ? "Removed from bookmarks." : "Saved to bookmarks.");
+        } catch { setToast("Could not save bookmark."); }
+      };
+
+      const toggleFollow = async (target) => {
+        if (!requireAuth() || !currentUser || target.id === currentUser.id) return;
+        try {
+          const ex = dbFollows.find((f) => f.followerId === currentUser.id && f.followingId === target.id);
+          if (ex) await C("records.delete", { collection: "follows", id: ex.id });
+          else {
+            await C("records.create", { collection: "follows", value: { followerId: currentUser.id, followingId: target.id }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            await C("records.create", { collection: "notifications", value: { toName: target.name, text: `${currentUser.name} started following you.`, type: "follow", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
+          }
+          await syncAll();
+          setToast(ex ? `Unfollowed ${target.name}.` : `Following ${target.name}.`);
+        } catch { setToast("Could not save follow."); }
+      };
+
+      const addComment = async (aid, txt, parentId = null) => {
+        if (!requireAuth() || !currentUser || !txt.trim()) return false;
+        const art = allArticles.find((a) => a.id === aid);
+        if (!art) return false;
+        setBusy(true);
+        try {
+          await C("records.create", { collection: "comments", value: { articleId: aid, profileId: currentUser.id, authorName: currentUser.name, authorUsername: currentUser.username, text: txt.trim(), createdAt: Pn(), parentId: parentId || null }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+          if (art.authorId !== currentUser.id) await C("records.create", { collection: "notifications", value: { toName: art.authorName, text: `${currentUser.name} commented on “${art.title}”.`, type: "comment", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
+          await syncAll();
+          setToast(parentId ? "Reply published." : "Comment published.");
+          return true;
+        } catch { setToast("Could not save comment."); return false; }
+        finally { setBusy(false); }
+      };
+
+      const deleteComment = async (cid) => {
+        if (String(cid).startsWith("sc")) { setDeletedSeedComments((prev) => [...prev, cid]); setToast("Comment deleted."); return; }
+        try { await C("records.delete", { collection: "comments", id: cid }); await syncAll(); setToast("Comment deleted."); }
+        catch { setToast("Could not delete comment."); }
+      };
+
+      const deleteArticle = async (aid) => {
+        if (String(aid).startsWith("seed-")) { setHiddenSeedArticles((prev) => [...prev, aid]); setToast("Article deleted."); if (nav.page === "article") go({ page: "home" }); return; }
+        try { await C("records.delete", { collection: "articles", id: aid }); await syncAll(); setToast("Article deleted."); if (nav.page === "article") go({ page: "home" }); }
+        catch { setToast("Could not delete article."); }
+      };
+
+      const startWriter = (art = null) => {
+        if (!currentUser) { setToast("Sign in or sign up to write."); openAuth("signup"); return; }
+        if (art) { setEditingId(art.id); setTitle(art.title); setSubtitle(art.subtitle || ""); setContent(art.content || ""); setCategory(art.category || "Technology"); setTagsInput((art.tags || []).join(", ")); setCoverIdx(art.cover || 0); }
+        else { setEditingId(null); setTitle(""); setSubtitle(""); setContent(""); setTagsInput(""); setCoverIdx(0); setCategory("Technology"); }
+        setSaveStatus("Draft ready");
+        go({ page: "write" });
+      };
+
+      const saveArticle = async (statusVal) => {
+        if (!currentUser) { setProfileModal(true); return; }
+        if (!title.trim() || !content.trim()) { setToast("Add a title and content before saving."); return; }
+        setBusy(true);
+        try {
+          const payload = { title: title.trim(), subtitle: subtitle.trim(), content, category, tags: tagsInput.split(",").map((x) => x.trim()).filter(Boolean), cover: coverIdx, authorId: currentUser.id, authorName: currentUser.name, authorUsername: currentUser.username, createdAt: Pn(), status: statusVal, views: 0 };
+          if (editingId && !String(editingId).startsWith("seed-")) {
+            await C("records.replace", { collection: "articles", id: editingId, value: payload });
+          } else {
+            const created = await C("records.create", { collection: "articles", value: payload, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+            if (editingId && String(editingId).startsWith("seed-")) setHiddenSeedArticles((prev) => [...prev, editingId]);
+            setEditingId(created.id);
+          }
+          await syncAll();
+          setSaveStatus(statusVal === "published" ? "Published" : "Draft saved");
+          setToast(statusVal === "published" ? "Your story is published." : "Draft saved.");
+          if (statusVal === "published") go({ page: "dashboard" });
+        } catch { setToast("Could not save story."); }
+        finally { setBusy(false); }
+      };
+
+      const applyFormat = (fmt) => {
+        const el = editorRef.current;
+        if (!el) return;
+        const { selectionStart: sPos, selectionEnd: ePos } = el;
+        const sel = content.slice(sPos, ePos) || "selected text";
+        const map = { bold: `**${sel}**`, italic: `*${sel}*`, underline: `__${sel}__`, link: `[${sel}](https://example.com)`, h2: `\n## ${sel}\n`, quote: `\n> ${sel}\n`, bullet: `\n- ${sel}`, numbered: `\n1. ${sel}` };
+        setContent(content.slice(0, sPos) + (map[fmt] || sel) + content.slice(ePos));
+        setSaveStatus("Unsaved changes");
+        setTimeout(() => el.focus(), 0);
+      };
+
+      const copyShare = (art, channel) => {
+        const txt = `Inkspace story — ${art.title}`;
+        const ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); setCopied(true); setCopiedId(art.id); setTimeout(() => { setCopied(false); setCopiedId(null); }, 2000); } catch {}
+        ta.remove();
+        if (channel === "whatsapp") window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+        if (channel === "x") window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(txt)}`, "_blank");
+        setToast(channel ? `Share link ready for ${channel === "whatsapp" ? "WhatsApp" : "X"}.` : "Link copied.");
+        setShareMenuId(null);
+      };
+
+      const submitReport = async () => {
+        if (!nav.articleId || !reportReason.trim()) return;
+        const art = allArticles.find((a) => a.id === nav.articleId);
+        if (!art) return;
+        try {
+          await C("records.create", { collection: "reports", value: { articleId: art.id, title: art.title, reason: reportReason.trim(), createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
+          await syncAll();
+          setReportArticleId(null); setReportReason("");
+          setToast("Report submitted.");
+        } catch { setToast("Could not submit report."); }
+      };
+
+      const saveEditProfile = async () => {
+        if (!currentUser) return;
+        setBusy(true);
+        try {
+          const payload = { name: editProfForm.name.trim() || currentUser.name, username: currentUser.username, bio: editProfForm.bio, website: editProfForm.website, email: editProfForm.email, joined: currentUser.joined, role: currentUser.role || "author" };
+          if (currentUser.id.startsWith("seed-")) {
+            const nid = `saved-${currentUser.id}`;
+            setDbProfiles((prev) => [...prev, { ...currentUser, ...payload, id: nid }]);
+            setCurrentProfileId(nid);
+          } else {
+            await C("records.replace", { collection: "profiles", id: currentUser.id, value: payload });
+            await syncAll();
+          }
+          setEditProfOpen(false);
+          setToast("Profile updated.");
+        } catch { setToast("Could not update profile."); }
+        finally { setBusy(false); }
+      };
+
+      const activeArticle = allArticles.find((a) => a.id === nav.articleId);
+      const viewedProfile = allProfiles.find((p) => p.id === nav.profileId) || currentUser;
+      const myArticles = currentUser ? allArticles.filter((a) => a.authorId === currentUser.id || a.authorUsername === currentUser.username) : [];
+      const bookmarkedArticles = currentUser ? dbBookmarks.filter((b) => b.profileId === currentUser.id).map((b) => allArticles.find((a) => a.id === b.articleId)).filter(Boolean) : [];
+      const likedArticles = currentUser ? dbLikes.filter((l) => l.profileId === currentUser.id).map((l) => allArticles.find((a) => a.id === l.articleId)).filter(Boolean) : [];
+      const trendingTags = useMemo(() => {
+        const counts = {};
+        publishedArticles.forEach((a) => (a.tags || []).forEach((tg) => { counts[tg] = (counts[tg] || 0) + 1; }));
+        return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      }, [publishedArticles]);
+      const suggestedWriters = useMemo(() => allProfiles.filter((p) => !currentUser || (p.id !== currentUser.id && !dbFollows.some((f) => f.followerId === currentUser.id && f.followingId === p.id))).slice(0, 4), [allProfiles, currentUser, dbFollows]);
+      const searchDropdownData = useMemo(() => {
+        const qStr = search.trim().toLowerCase();
+        if (!qStr) return { articles: [], authors: [] };
+        return {
+          articles: publishedArticles.filter((a) => (a.title + " " + (a.subtitle || "") + " " + a.authorName).toLowerCase().includes(qStr)).slice(0, 4),
+          authors: allProfiles.filter((p) => (p.name + " " + p.username + " " + (p.bio || "")).toLowerCase().includes(qStr)).slice(0, 4)
+        };
+      }, [search, publishedArticles, allProfiles]);
+      const visibleNotifs = dbNotifs.filter((n) => !deletedNotifs.includes(n.id));
+      const unreadCount = visibleNotifs.filter((n) => !readNotifs.includes(n.id)).length;
+      const relatedArticles = activeArticle ? publishedArticles.filter((a) => a.id !== activeArticle.id && (a.category === activeArticle.category || a.authorId === activeArticle.authorId)).slice(0, 3) : [];
+      const discoverArticles = useMemo(() => {
+        const list = publishedArticles.filter((a) => !(currentUser ? (a.authorId === currentUser.id || a.authorUsername === currentUser.username) : false) && (catFilter === "All" || a.category === catFilter) && (search.trim() === "" || (a.title + " " + (a.subtitle || "") + " " + a.authorName + " " + a.category).toLowerCase().includes(search.toLowerCase())));
+        if (sortDiscover === "Most Liked") return [...list].sort((a, b) => likeCount(b.id) - likeCount(a.id));
+        if (sortDiscover === "Most Commented") return [...list].sort((a, b) => commentCount(b.id) - commentCount(a.id));
+        return list;
+      }, [publishedArticles, currentUser, catFilter, search, sortDiscover, dbLikes, allComments]);
+      const dashArticles = useMemo(() => {
+        if (dashTab === "drafts") return myArticles.filter((a) => a.status === "draft");
+        if (dashTab === "published") return myArticles.filter((a) => a.status === "published");
+        return myArticles;
+      }, [myArticles, dashTab]);
+
+      const renderFollowBtn = (target) => currentUser && target.id !== currentUser.id ? (
+        <button onClick={() => toggleFollow(target)} className={`px-4 py-2 rounded-full text-sm border ${isFollowing(target.id) ? "bg-[var(--ink)] text-white border-[var(--ink)]" : "border-[var(--line)] bg-white"}`}>
+          {isFollowing(target.id) ? "Following" : "Follow"}
+        </button>
+      ) : null;
+
+      const renderComments = (aid, parentId = null, depth = 0) => allComments.filter((c) => c.articleId === aid && (c.parentId || null) === (parentId || null)).map((c) => (
+        <div key={c.id} className={`${depth > 0 ? "ml-4 sm:ml-8 border-l-2 border-[var(--line)] pl-3" : ""} py-2`}>
+          <div className="bg-white border border-[var(--line)] rounded-xl p-3 sm:p-4">
+            <div className="flex justify-between gap-3 flex-wrap">
+              <span className="flex items-center gap-2 text-sm">
+                <Avatar name={c.authorName} size={28} />
+                <span className="font-medium">{c.authorName}</span>
+                {renderBadge(c.profileId)}
+                <span className="text-[var(--muted)]">· @{c.authorUsername} · {Hn(c.createdAt)}</span>
+              </span>
+              {currentUser && c.profileId === currentUser.id && <button onClick={() => deleteComment(c.id)} className="text-xs text-red-700">Delete</button>}
+            </div>
+            <p className="mt-2 text-sm leading-relaxed" style={{ overflowWrap: "anywhere" }}>{c.text}</p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <button onClick={() => toggleCLike(c)} className="flex items-center gap-1 text-xs border border-[var(--line)] rounded-full px-3 py-1.5">
+                <Icon name="Heart" size={14} className={isCLiked(c.id) ? "fill-red-600 text-red-600" : ""} /> Like {cLikeCount(c.id) > 0 && <span>· {cLikeCount(c.id)}</span>}
+              </button>
+              <button onClick={() => { if (!requireAuth()) return; setReplyingTo(replyingTo === c.id ? null : c.id); setReplyText(""); }} className="flex items-center gap-1 text-xs border border-[var(--line)] rounded-full px-3 py-1.5">
+                <Icon name="MessageSquareReply" size={14} /> Reply
+              </button>
+              <button onClick={() => { setCopied(true); setCopiedId(`c-${c.id}`); setTimeout(() => { setCopied(false); setCopiedId(null); }, 1800); setToast("Comment copied."); }} className="flex items-center gap-1 text-xs border border-[var(--line)] rounded-full px-3 py-1.5">
+                <Icon name="Share2" size={14} /> {copiedId === `c-${c.id}` ? "Copied" : "Share"}
+              </button>
+            </div>
+            {replyingTo === c.id && (
+              <div className="mt-3 flex flex-col sm:flex-row gap-2">
+                <input value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder={`Reply to ${c.authorName}…`} className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 text-sm outline-none" />
+                <button onClick={async () => { if (await addComment(aid, replyText, c.id)) { setReplyText(""); setReplyingTo(null); } }} disabled={busy || !replyText.trim()} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm disabled:opacity-50">Post reply</button>
+                <button onClick={() => setReplyingTo(null)} className="border border-[var(--line)] px-4 py-2 rounded-full text-sm">Cancel</button>
+              </div>
+            )}
+          </div>
+          {renderComments(aid, c.id, depth + 1)}
+        </div>
+      ));
+
+      const renderArticleCard = (art, large = false) => (
+        <article key={art.id} className="bg-white border border-[var(--line)] rounded-xl overflow-hidden">
+          <button className="block w-full text-left" onClick={() => go({ page: "article", articleId: art.id })} aria-label={`Read ${art.title}`}>
+            <CoverCard cover={art.cover} title={art.title} category={art.category} large={large} />
+          </button>
+          <div className="p-4 sm:p-6">
+            <div className="flex gap-2 items-center flex-wrap">
+              <span className="text-xs font-semibold px-2 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">{art.category}</span>
+              <span className="text-xs text-[var(--muted)]">{Hn(art.createdAt)} · {Wt(art.content)} min read</span>
+            </div>
+            <button onClick={() => go({ page: "article", articleId: art.id })} className="text-left mt-3">
+              <h3 className={`serif leading-tight ${large ? "text-2xl sm:text-3xl" : "text-xl"}`} style={{ overflowWrap: "anywhere" }}>{art.title}</h3>
+              <p className="text-sm text-[var(--muted)] mt-2 line-clamp-2" style={{ overflowWrap: "anywhere" }}>{art.subtitle}</p>
+            </button>
+            <div className="flex items-center justify-between mt-4">
+              <button className="flex items-center gap-2 text-left" onClick={() => go({ page: "profile", profileId: art.authorId })}>
+                <Avatar name={art.authorName} size={32} />
+                <span className="text-sm font-medium">{art.authorName}</span>
+                {renderBadge(art.authorId)}
+              </button>
+              <div className="flex gap-1 items-center">
+                <button onClick={() => toggleLike(art)} className="p-2 rounded-full hover:bg-[var(--bg)]" aria-label={`Like ${art.title}`}>
+                  <Icon name="Heart" size={18} className={isLiked(art.id) ? "fill-red-600 text-red-600" : ""} />
+                </button>
+                <span className="text-sm text-[var(--muted)]">{likeCount(art.id)}</span>
+                <button onClick={() => toggleBookmark(art)} className="p-2 rounded-full hover:bg-[var(--bg)]" aria-label={`Bookmark ${art.title}`}>
+                  <Icon name="Bookmark" size={18} className={isBookmarked(art.id) ? "fill-[var(--accent)] text-[var(--accent)]" : ""} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      );
+
+      if (loading) {
+        return (
+          <div className="min-h-screen bg-[var(--bg)] max-w-7xl mx-auto px-4 py-8">
+            <div className="h-10 w-40 skeleton rounded" />
+            <div className="h-64 skeleton rounded-xl mt-8" />
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-[var(--bg)] overflow-x-clip">
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[var(--line)]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[64px] flex items-center gap-3">
+              <button onClick={() => go({ page: "home" })} className="flex items-center gap-2">
+                <span className="w-8 h-8 bg-[var(--ink)] text-white serif flex items-center justify-center rounded-md text-lg">{(siteCfg.logoText || "I").slice(0, 1)}</span>
+                <span className="serif text-xl font-bold tracking-tight">{siteCfg.logoText || "INKSPACE"}</span>
+              </button>
+              <nav className="hidden lg:flex items-center gap-5 ml-6 text-sm">
+                <button onClick={() => go({ page: "home" })}>Home</button>
+                <button onClick={() => go({ page: "discover" })}>Discover</button>
+                <button onClick={() => go({ page: "categories" })}>Categories</button>
+                <button onClick={() => go({ page: "about" })}>About</button>
+                <button onClick={() => startWriter()}>Write</button>
+                <button onClick={() => go({ page: "dashboard" })}>Dashboard</button>
+                <button onClick={() => go({ page: "bookmarks" })}>Bookmarks</button>
+                {isAdmin && <button onClick={() => go({ page: "admin" })}>Admin Panel</button>}
+              </nav>
+              <div className="flex-1" />
+              <div className="relative hidden md:block">
+                <button className="flex items-center gap-2 border border-[var(--line)] bg-white rounded-full px-3 py-2 text-sm w-56" onClick={() => setSearchOpen((o) => !o)}>
+                  <Icon name="Search" size={16} /> Search stories…
+                </button>
+                {searchOpen && (
+                  <div className="absolute right-0 top-11 w-80 bg-white border border-[var(--line)] rounded-xl shadow-lg p-3 z-50">
+                    <input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search articles or authors…" className="w-full border border-[var(--line)] rounded-lg px-3 py-2 text-sm outline-none" />
+                    {search.trim() && (
+                      <div className="mt-3 max-h-72 overflow-y-auto">
+                        <p className="text-xs font-semibold text-[var(--muted)]">ARTICLES</p>
+                        {searchDropdownData.articles.length === 0 && <p className="text-sm py-2">No articles found.</p>}
+                        {searchDropdownData.articles.map((a) => <button key={a.id} onClick={() => { setSearchOpen(false); go({ page: "article", articleId: a.id }); }} className="block w-full text-left px-2 py-2 text-sm hover:bg-[var(--bg)] rounded-lg">{a.title}</button>)}
+                        <p className="text-xs font-semibold text-[var(--muted)] mt-2">AUTHORS</p>
+                        {searchDropdownData.authors.map((p) => <button key={p.id} onClick={() => { setSearchOpen(false); go({ page: "profile", profileId: p.id }); }} className="block w-full text-left px-2 py-2 text-sm hover:bg-[var(--bg)] rounded-lg">{p.name} · @{p.username}</button>)}
+                      </div>
+                    )}
+                    <button onClick={() => { setSearchOpen(false); go({ page: "discover" }); }} className="mt-2 text-sm underline">See all results in Discover</button>
+                  </div>
+                )}
+              </div>
+              <button onClick={() => go({ page: "notifications" })} className="relative border border-[var(--line)] bg-white rounded-full p-2" aria-label="Notifications">
+                <Icon name="Bell" size={18} />
+                {unreadCount > 0 && <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">{unreadCount}</span>}
+              </button>
+              {currentUser ? (
+                <div className="relative">
+                  <button onClick={() => setMobileMenu((m) => !m)} className="flex items-center gap-2">
+                    <Avatar name={currentUser.name} size={34} color={currentUser.avatarColor} />
+                    <span className="hidden sm:block text-sm font-medium max-w-[110px] truncate">{currentUser.name}</span>
+                  </button>
+                  {mobileMenu && (
+                    <div className="absolute right-0 top-11 w-60 bg-white border border-[var(--line)] rounded-xl shadow-lg p-2 z-50 text-sm">
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => go({ page: "dashboard" })}>My Dashboard</button>
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => go({ page: "profile", profileId: currentUser.id })}>My Profile</button>
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => go({ page: "bookmarks" })}>Bookmarks</button>
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={openSettings}>Profile Settings</button>
+                      {isAdmin && <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => go({ page: "admin" })}>Admin Panel</button>}
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => { setEditProfForm({ name: currentUser.name, bio: currentUser.bio || "", website: currentUser.website || "", email: currentUser.email || "" }); setEditProfOpen(true); setMobileMenu(false); }}>Edit Profile</button>
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg flex gap-2 items-center" onClick={() => { setCurrentProfileId(null); setMobileMenu(false); setToast("Signed out."); go({ page: "home" }); }}><Icon name="LogOut" size={15} /> Logout</button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <button onClick={() => openAuth("signin")} className="text-sm hidden sm:block">Sign In</button>
+                  <button onClick={() => openAuth("signup")} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">Get Started</button>
+                </>
+              )}
+              <button className="lg:hidden p-2" onClick={() => setMobileMenu((m) => !m)} aria-label="Menu"><Icon name={mobileMenu ? "X" : "Menu"} /></button>
+            </div>
+            {mobileMenu && !currentUser && (
+              <div className="lg:hidden border-t border-[var(--line)] px-4 py-3 grid gap-1 bg-white">
+                {["Home", "Discover", "Categories", "About", "Write", "Dashboard", "Bookmarks", "Notifications"].map((lbl) => (
+                  <button key={lbl} className="text-left py-2 border-b border-[var(--line)] last:border-0" onClick={() => lbl === "Write" ? startWriter() : go({ page: lbl.toLowerCase() })}>{lbl}</button>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {siteCfg.maintenance && <div className="bg-amber-100 border-b border-amber-300 px-4 py-2 text-center text-sm text-amber-900">Maintenance mode is active.</div>}
+          {homeCfg.announcementVisible && homeCfg.announcement && nav.page !== "admin" && <div className="bg-[var(--ink)] text-white px-4 py-2.5 text-center text-sm">{homeCfg.announcement}</div>}
+          {toast && (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+              <div className="bg-[var(--accent)] text-white px-4 py-3 rounded-lg text-sm flex justify-between gap-3">
+                <span>{toast}</span>
+                <button onClick={() => setToast("")} aria-label="Dismiss"><Icon name="X" size={16} /></button>
+              </div>
+            </div>
+          )}
+
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+            {nav.page === "home" && (
+              <>
+                <section className="py-10 sm:py-16 grid lg:grid-cols-[1.05fr_.95fr] gap-8 items-center">
+                  <div>
+                    <h1 className="serif leading-[1.02] font-bold mt-2 whitespace-pre-line" style={{ fontSize: "clamp(2.4rem,6vw,4.5rem)" }}>{homeCfg.heroHeading}</h1>
+                    <p className="text-lg text-[var(--muted)] mt-5 max-w-xl leading-relaxed">{homeCfg.heroSubtitle}</p>
+                    <div className="flex flex-wrap gap-3 mt-7">
+                      <button onClick={() => startWriter()} className="bg-[var(--ink)] text-white px-5 py-3 rounded-full text-sm flex gap-2 items-center"><Icon name="PenLine" size={16} /> Start Writing</button>
+                      <button onClick={() => go({ page: "discover" })} className="border border-[var(--ink)] px-5 py-3 rounded-full text-sm">Explore Stories</button>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.16)] h-72 sm:h-96 flex flex-col justify-between p-6" style={{ background: "linear-gradient(135deg,#1A4D3A 0%,#DCEADF 65%,#FDEBD7 100%)" }}>
+                    <span className="text-xs tracking-[0.22em] uppercase font-semibold text-[#1A4D3A]">InkSpace Editorial</span>
+                    <div className="bg-white/95 rounded-xl p-4 max-w-sm shadow">
+                      <p className="serif text-lg leading-snug text-[#111827]">Write, publish, and discover thoughtful stories.</p>
+                      <p className="text-xs text-[var(--muted)] mt-1">Essays, notes, and reflections</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="mt-6">
+                  <div className="flex items-end justify-between mb-4">
+                    <h2 className="serif text-2xl sm:text-3xl">Latest Stories</h2>
+                    <button className="text-sm flex items-center gap-1" onClick={() => go({ page: "discover" })}>All stories <Icon name="ChevronRight" size={16} /></button>
+                  </div>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">{publishedArticles.slice(0, homeCount).map((a) => renderArticleCard(a))}</div>
+                  {publishedArticles.length > homeCount && <div className="text-center mt-6"><button onClick={() => setHomeCount((c) => c + 6)} className="border border-[var(--line)] bg-white px-5 py-2.5 rounded-full text-sm">Load More</button></div>}
+                </section>
+
+                <section className="mt-14 grid lg:grid-cols-[1fr_300px] gap-5">
+                  <div className="bg-white border border-[var(--line)] rounded-xl p-5">
+                    <h2 className="serif text-2xl">Trending Tags</h2>
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      {trendingTags.map(([tg, cnt]) => <button key={tg} onClick={() => { setSearch(tg); go({ page: "discover" }); }} className="bg-[var(--bg)] border border-[var(--line)] rounded-full px-3 py-1.5 text-sm">#{tg} · {cnt}</button>)}
+                    </div>
+                  </div>
+                  <aside className="bg-white border border-[var(--line)] rounded-xl p-5 h-fit">
+                    <h2 className="serif text-2xl">Who to follow</h2>
+                    <div className="grid gap-3 mt-4">
+                      {suggestedWriters.map((w) => (
+                        <div key={w.id} className="flex items-center justify-between gap-2">
+                          <button onClick={() => go({ page: "profile", profileId: w.id })} className="flex gap-2 items-center text-left min-w-0">
+                            <Avatar name={w.name} size={36} color={w.avatarColor} />
+                            <span className="min-w-0">
+                              <span className="block text-sm font-medium truncate">{w.name}</span>
+                              <span className="text-xs text-[var(--muted)]">@{w.username}</span>
+                            </span>
+                          </button>
+                          {renderFollowBtn(w)}
+                        </div>
+                      ))}
+                    </div>
+                  </aside>
+                </section>
+              </>
+            )}
+
+            {nav.page === "auth" && (
+              <section className="py-8 sm:py-12">
+                <div className="max-w-md mx-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 shadow-sm">
+                  <div className="text-center">
+                    <span className="w-10 h-10 bg-[var(--ink)] text-white serif inline-flex items-center justify-center rounded-md text-xl">I</span>
+                    <h1 className="serif text-3xl mt-3">{authMode === "forgot" ? "Forgot Password" : authTab === "signin" ? "Welcome back" : "Join InkSpace"}</h1>
+                  </div>
+                  {authMode === "auth" && (
+                    <div className="flex bg-[var(--bg)] border border-[var(--line)] rounded-full p-1 my-5">
+                      <button onClick={() => { setAuthTab("signin"); setAuthErr(""); }} className={`flex-1 py-2 rounded-full text-sm ${authTab === "signin" ? "bg-[var(--ink)] text-white" : ""}`}>Sign In</button>
+                      <button onClick={() => { setAuthTab("signup"); setAuthErr(""); }} className={`flex-1 py-2 rounded-full text-sm ${authTab === "signup" ? "bg-[var(--ink)] text-white" : ""}`}>Sign Up</button>
+                    </div>
+                  )}
+                  {authErr && <p role="alert" className="bg-red-50 border border-red-200 text-red-800 text-sm rounded-lg px-3 py-2 mb-4">{authErr}</p>}
+                  {authMode === "forgot" ? (
+                    resetSent ? (
+                      <form onSubmit={handleResetPw} className="grid gap-3">
+                        <p className="bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg px-3 py-3">Reset link sent to {resetEmail}.</p>
+                        <label className="text-sm font-medium">New password<input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                        <label className="text-sm font-medium">Confirm new password<input type="password" value={confirmNewPw} onChange={(e) => setConfirmNewPw(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                        <button className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">Set new password</button>
+                        <button type="button" onClick={() => { setAuthMode("auth"); setResetSent(false); }} className="text-sm underline">Back to Sign In</button>
+                      </form>
+                    ) : (
+                      <form onSubmit={handleForgot} className="grid gap-3">
+                        <label className="text-sm font-medium">Email<input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" placeholder="you@example.com" /></label>
+                        <button className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">Send reset link</button>
+                        <button type="button" onClick={() => setAuthMode("auth")} className="text-sm underline">Back to Sign In</button>
+                      </form>
+                    )
+                  ) : authTab === "signin" ? (
+                    <form onSubmit={handleSignIn} className="grid gap-3">
+                      <label className="text-sm font-medium">Email / Username<input value={loginId} onChange={(e) => setLoginId(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="text-sm font-medium">Password
+                        <div className="flex gap-2 mt-1">
+                          <input type={showLoginPw ? "text" : "password"} value={loginPw} onChange={(e) => setLoginPw(e.target.value)} className="flex-1 border border-[var(--line)] rounded-lg p-3 font-normal" />
+                          <button type="button" onClick={() => setShowLoginPw((s) => !s)} className="border border-[var(--line)] rounded-lg px-3 text-sm">{showLoginPw ? "Hide" : "Show"}</button>
+                        </div>
+                      </label>
+                      <div className="flex justify-between items-center text-sm">
+                        <label className="flex gap-2 items-center"><input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} /> Remember Me</label>
+                        <button type="button" onClick={() => { setAuthMode("forgot"); setAuthErr(""); }} className="underline">Forgot Password?</button>
+                      </div>
+                      <button disabled={busy} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">{busy ? "Signing in…" : "Sign In"}</button>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleSignUp} className="grid gap-3">
+                      <label className="text-sm font-medium">Full Name<input value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="text-sm font-medium">Username<input value={reg.username} onChange={(e) => setReg({ ...reg, username: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="text-sm font-medium">Email<input type="email" value={reg.email} onChange={(e) => setReg({ ...reg, email: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="text-sm font-medium">Password<input type="password" value={reg.password} onChange={(e) => setReg({ ...reg, password: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="text-sm font-medium">Confirm Password<input type="password" value={reg.confirm} onChange={(e) => setReg({ ...reg, confirm: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="flex gap-2 text-sm items-start"><input type="checkbox" checked={reg.agree} onChange={(e) => setReg({ ...reg, agree: e.target.checked })} className="mt-1" /> I agree to the Terms and Community Guidelines.</label>
+                      <button disabled={busy} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">{busy ? "Creating…" : "Create account"}</button>
+                    </form>
+                  )}
+                  <div className="mt-5 border-t border-[var(--line)] pt-4">
+                    <p className="text-sm font-medium mb-2">Or continue as an existing profile</p>
+                    <div className="flex flex-wrap gap-2">
+                      {allProfiles.map((p) => <button key={p.id} onClick={() => { setCurrentProfileId(p.id); setToast(`Continuing as ${p.name}.`); go({ page: "dashboard" }); }} className="border border-[var(--line)] rounded-full px-3 py-2 text-sm flex gap-2 items-center"><Avatar name={p.name} size={22} color={p.avatarColor} />{p.name}</button>)}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {nav.page === "onboarding" && (
+              <section className="py-8 sm:py-12">
+                <div className="max-w-xl mx-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8">
+                  <p className="text-xs font-semibold tracking-wide text-[var(--muted)]">STEP {step} OF 3</p>
+                  <h1 className="serif text-3xl mt-2">{step === 1 ? "Choose your interests" : step === 2 ? "Pick your avatar" : "Follow writers"}</h1>
+                  {step === 1 && <div className="flex flex-wrap gap-2 mt-5">{Ce.map((c) => <button key={c} onClick={() => setInterests((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c])} className={`px-4 py-2 rounded-full text-sm border ${interests.includes(c) ? "bg-[var(--ink)] text-white border-[var(--ink)]" : "border-[var(--line)]"}`}>{c}</button>)}</div>}
+                  {step === 2 && <div className="flex gap-3 mt-5 flex-wrap">{["#1A4D3A", "#7A3E1D", "#1E4A5E", "#4A2D4D", "#6B5A14", "#111827"].map((col) => <button key={col} onClick={() => setAvatarColor(col)} className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-bold ${avatarColor === col ? "ring-4 ring-offset-2 ring-black" : ""}`} style={{ background: col }}>{Pk(currentUser?.name || "?")}</button>)}</div>}
+                  {step === 3 && <div className="grid gap-3 mt-5">{suggestedWriters.map((w) => <div key={w.id} className="flex items-center justify-between border border-[var(--line)] rounded-xl p-3"><span className="flex gap-3 items-center"><Avatar name={w.name} size={40} color={w.avatarColor} /><span><span className="block font-medium">{w.name}</span><span className="text-xs text-[var(--muted)]">@{w.username}</span></span></span>{renderFollowBtn(w)}</div>)}</div>}
+                  <div className="flex justify-between mt-7">
+                    <button onClick={() => step === 1 ? go({ page: "home" }) : setStep((s) => s - 1)} className="border border-[var(--line)] px-4 py-2 rounded-full text-sm">{step === 1 ? "Skip" : "Back"}</button>
+                    {step < 3 ? <button onClick={() => setStep((s) => s + 1)} className="bg-[var(--ink)] text-white px-5 py-2 rounded-full text-sm">Continue</button> : <button onClick={finishOnboarding} className="bg-[var(--ink)] text-white px-5 py-2 rounded-full text-sm">Finish → Go to Home</button>}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {nav.page === "settings" && currentUser && (
+              <section className="py-8 max-w-2xl mx-auto">
+                <h1 className="serif text-4xl">Profile Settings</h1>
+                {settingsMsg && <p className="mt-4 bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg px-3 py-2">{settingsMsg}</p>}
+                <form onSubmit={saveSettings} className="bg-white border border-[var(--line)] rounded-2xl p-6 mt-5 grid gap-4">
+                  <label className="block text-sm font-medium">Display name<input value={settingsForm.name} onChange={(e) => setSettingsForm({ ...settingsForm, name: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                  <label className="block text-sm font-medium">Bio<textarea value={settingsForm.bio} onChange={(e) => setSettingsForm({ ...settingsForm, bio: e.target.value })} rows={3} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                  <label className="block text-sm font-medium">Website<input value={settingsForm.website} onChange={(e) => setSettingsForm({ ...settingsForm, website: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                  <button disabled={busy} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">Save settings</button>
+                </form>
+                <div className="bg-white border border-red-200 rounded-2xl p-6 mt-4">
+                  <h2 className="font-semibold text-red-700">Delete account</h2>
+                  {!confirmDelAcc ? <button onClick={() => setConfirmDelAcc(true)} className="mt-3 border border-red-300 text-red-700 px-4 py-2 rounded-full text-sm">Delete account</button> : <div className="flex gap-2 mt-3"><button onClick={deleteAccount} className="bg-red-700 text-white px-4 py-2 rounded-full text-sm">Yes, delete my account</button><button onClick={() => setConfirmDelAcc(false)} className="border border-[var(--line)] px-4 py-2 rounded-full text-sm">Cancel</button></div>}
+                </div>
+              </section>
+            )}
+
+            {nav.page === "about" && (
+              <section className="py-10 sm:py-14 max-w-[800px] mx-auto">
+                <div className="text-center">
+                  <div className="mx-auto w-24 h-24 rounded-full bg-[var(--accent)] text-white flex items-center justify-center text-3xl font-bold">PS</div>
+                  <h1 className="serif leading-tight mt-6" style={{ fontSize: "clamp(2rem,5vw,3.25rem)" }}>About Me – Priyanshu Sharma</h1>
+                  <p className="text-[var(--muted)] mt-3">Student · Aspiring Entrepreneur · Technology Enthusiast · Creator</p>
+                </div>
+                <div className="bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 mt-8 space-y-5 text-[1.05rem] leading-relaxed">
+                  <p>Hello! I'm Priyanshu Sharma, a student, aspiring entrepreneur, technology enthusiast, and passionate creator who loves turning ideas into reality.</p>
+                  <p>I enjoy building websites, experimenting with modern technologies, and creating digital projects that solve real problems.</p>
+                </div>
+                <div className="bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 mt-6">
+                  <p className="text-sm text-[var(--muted)]">Email</p>
+                  <a href={`mailto:${Sn}`} className="text-base font-medium underline break-all mt-1 inline-block">{Sn}</a>
+                </div>
+              </section>
+            )}
+
+            {nav.page === "discover" && (
+              <section className="py-8">
+                <h1 className="serif text-4xl">Discover stories from the community</h1>
+                <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                  <label className="flex-1 flex gap-2 items-center bg-white border border-[var(--line)] rounded-full px-4 py-3"><Icon name="Search" size={18} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search articles or authors…" className="w-full outline-none bg-transparent" /></label>
+                  <div className="flex gap-2 flex-wrap">{["Latest", "Most Liked", "Most Commented"].map((sOpt) => <button key={sOpt} onClick={() => setSortDiscover(sOpt)} className={`px-4 py-2 rounded-full text-sm border ${sortDiscover === sOpt ? "bg-[var(--ink)] text-white border-[var(--ink)]" : "bg-white border-[var(--line)]"}`}>{sOpt}</button>)}</div>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-4">{["All", ...Ce].map((cOpt) => <button key={cOpt} onClick={() => setCatFilter(cOpt)} className={`px-3 py-2 rounded-full text-sm border ${catFilter === cOpt ? "bg-[var(--ink)] text-white border-[var(--ink)]" : "bg-white border-[var(--line)]"}`}>{cOpt}</button>)}</div>
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 mt-8 [column-fill:balance]">
+                  {discoverArticles.slice(0, discoverCount).map((art) => {
+                    const authorObj = allProfiles.find((p) => p.id === art.authorId) || { id: art.authorId, name: art.authorName, username: art.authorUsername };
+                    const exp = expandedComments.includes(art.id);
+                    return (
+                      <article key={art.id} className="bg-white border border-[var(--line)] rounded-xl overflow-hidden mb-5 break-inside-avoid">
+                        <button className="block w-full text-left" onClick={() => go({ page: "article", articleId: art.id })}><CoverCard cover={art.cover} title={art.title} category={art.category} /></button>
+                        <div className="p-5">
+                          <div className="flex items-center justify-between gap-2">
+                            <button className="flex items-center gap-2 text-left min-w-0" onClick={() => go({ page: "profile", profileId: art.authorId })}><Avatar name={art.authorName} size={36} /><span className="min-w-0"><span className="flex items-center gap-1 text-sm font-medium"><span className="truncate">{art.authorName}</span>{renderBadge(art.authorId)}</span><span className="block text-xs text-[var(--muted)] truncate">@{art.authorUsername}</span></span></button>
+                            {renderFollowBtn(authorObj)}
+                          </div>
+                          <button onClick={() => go({ page: "article", articleId: art.id })} className="text-left mt-3"><h3 className="serif text-xl leading-tight" style={{ overflowWrap: "anywhere" }}>{art.title}</h3><p className="text-sm text-[var(--muted)] mt-2 line-clamp-3" style={{ overflowWrap: "anywhere" }}>{art.subtitle || String(art.content || "").slice(0, 140)}</p></button>
+                          <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-[var(--line)]">
+                            <button onClick={() => toggleLike(art)} className="flex items-center gap-1 text-sm px-2 py-1 rounded-full hover:bg-[var(--bg)]"><Icon name="Heart" size={17} className={isLiked(art.id) ? "fill-red-600 text-red-600" : ""} /> {likeCount(art.id)}</button>
+                            <button onClick={() => { setExpandedComments((prev) => prev.includes(art.id) ? prev.filter((x) => x !== art.id) : [...prev, art.id]); setActiveCommentArt(art.id); }} className="flex items-center gap-1 text-sm px-2 py-1 rounded-full hover:bg-[var(--bg)]"><Icon name="MessageCircle" size={17} /> {commentCount(art.id)}</button>
+                            <button onClick={() => copyShare(art)} className="flex items-center gap-1 text-sm px-2 py-1 rounded-full hover:bg-[var(--bg)]"><Icon name="Share2" size={17} /> {copiedId === art.id ? "Copied" : "Share"}</button>
+                            <button onClick={() => toggleBookmark(art)} className="flex items-center gap-1 text-sm px-2 py-1 rounded-full hover:bg-[var(--bg)]"><Icon name="Bookmark" size={17} className={isBookmarked(art.id) ? "fill-[var(--accent)] text-[var(--accent)]" : ""} /></button>
+                          </div>
+                          {exp && (
+                            <div className="mt-4 bg-[var(--bg)] rounded-xl p-3">
+                              {renderComments(art.id)}
+                              {currentUser && (
+                                <div className="mt-2 flex flex-col gap-2">
+                                  <input value={activeCommentArt === art.id ? quickComment : ""} onFocus={() => setActiveCommentArt(art.id)} onChange={(e) => { setActiveCommentArt(art.id); setQuickComment(e.target.value); }} placeholder="Add a comment…" className="w-full border border-[var(--line)] bg-white rounded-lg px-3 py-2 text-sm outline-none" />
+                                  <button onClick={async () => { if (await addComment(art.id, quickComment, null)) setQuickComment(""); }} disabled={busy || !quickComment.trim() || activeCommentArt !== art.id} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm self-start">Post comment</button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                {discoverArticles.length > discoverCount && <div className="text-center mt-4"><button onClick={() => setDiscoverCount((c) => c + 6)} className="border border-[var(--line)] bg-white px-5 py-2.5 rounded-full text-sm">Load More</button></div>}
+              </section>
+            )}
+
+            {nav.page === "categories" && (
+              <section className="py-8">
+                <h1 className="serif text-4xl">Categories</h1>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">{Ce.map((cItem) => <button key={cItem} onClick={() => { setCatFilter(cItem); go({ page: "discover" }); }} className="bg-white border border-[var(--line)] rounded-xl p-5 text-left flex justify-between items-center"><span><span className="serif text-xl block">{cItem}</span><span className="text-sm text-[var(--muted)]">{publishedArticles.filter((a) => a.category === cItem).length} stories</span></span><Icon name="ChevronRight" /></button>)}</div>
+              </section>
+            )}
+
+            {nav.page === "article" && activeArticle && (
+              <>
+                <div className="sticky top-[64px] z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 bg-[var(--bg)]/95">
+                  <div className="flex justify-between text-xs text-[var(--muted)]"><span>Reading progress</span><span>{scrollPct}%</span></div>
+                  <div className="h-1.5 bg-[var(--line)] rounded-full overflow-hidden mt-1"><div className="h-full bg-[var(--accent)] transition-all" style={{ width: `${scrollPct}%` }} /></div>
+                </div>
+                <button onClick={() => go({ page: "home" })} className="mt-4 flex items-center gap-2 text-sm"><Icon name="ArrowLeft" size={16} /> Back to stories</button>
+                <article className="max-w-[720px] mx-auto py-8">
+                  <span className="text-xs font-semibold px-2 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">{activeArticle.category}</span>
+                  <h1 className="serif leading-tight mt-4" style={{ fontSize: "clamp(2rem,5vw,3.4rem)", overflowWrap: "anywhere" }}>{activeArticle.title}</h1>
+                  <p className="text-xl text-[var(--muted)] mt-4 leading-relaxed">{activeArticle.subtitle}</p>
+                  <div className="mt-7 rounded-xl overflow-hidden"><CoverCard cover={activeArticle.cover} title={activeArticle.title} category={activeArticle.category} large /></div>
+                  <div className="flex flex-wrap gap-2 mt-6 border-y border-[var(--line)] py-3">
+                    <button onClick={() => toggleLike(activeArticle)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Heart" size={17} className={isLiked(activeArticle.id) ? "fill-red-600 text-red-600" : ""} /> {likeCount(activeArticle.id)} Likes</button>
+                    <button onClick={() => toggleBookmark(activeArticle)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Bookmark" size={17} className={isBookmarked(activeArticle.id) ? "fill-[var(--accent)] text-[var(--accent)]" : ""} /> {isBookmarked(activeArticle.id) ? "Saved" : "Bookmark"}</button>
+                    <button onClick={() => setReportArticleId(activeArticle.id)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Flag" size={16} /> Report</button>
+                  </div>
+                  <div className="mt-8"><RichText text={activeArticle.content} /></div>
+                  <section className="mt-12">
+                    <h2 className="serif text-2xl flex gap-2 items-center"><Icon name="MessageCircle" /> Comments ({commentCount(activeArticle.id)})</h2>
+                    {currentUser && (
+                      <div className="mt-4">
+                        <textarea value={commentBox} onChange={(e) => setCommentBox(e.target.value)} rows={3} placeholder="Share a thoughtful response…" className="w-full bg-white border border-[var(--line)] rounded-xl p-4 outline-none" />
+                        <button onClick={async () => { if (await addComment(activeArticle.id, commentBox, null)) setCommentBox(""); }} disabled={busy || !commentBox.trim()} className="mt-2 bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">Post comment</button>
+                      </div>
+                    )}
+                    <div className="grid gap-2 mt-4">{renderComments(activeArticle.id)}</div>
+                  </section>
+                </article>
+              </>
+            )}
+
+            {nav.page === "write" && (
+              <section className="max-w-5xl mx-auto py-8">
+                <div className="flex flex-wrap justify-between gap-3 items-center">
+                  <div>
+                    <h1 className="serif text-4xl">{editingId ? "Edit story" : "Write a story"}</h1>
+                    <p className="text-sm text-[var(--muted)] mt-1 flex items-center gap-2"><Icon name="Sparkles" size={14} /> {saveStatus}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => saveArticle("draft")} disabled={busy} className="border px-4 py-2 rounded-full text-sm">Save Draft</button>
+                    <button onClick={() => saveArticle("published")} disabled={busy} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">{busy ? "Saving…" : "Publish"}</button>
+                  </div>
+                </div>
+                <div className="grid lg:grid-cols-[1fr_300px] gap-6 mt-6">
+                  <div className="bg-white border border-[var(--line)] rounded-xl p-4 sm:p-6">
+                    <div className="flex flex-wrap gap-1 border-b border-[var(--line)] pb-3">{[["Bold", "bold"], ["Italic", "italic"], ["Underline", "underline"], ["H2", "h2"], ["Quote", "quote"], ["Bullet", "bullet"], ["Numbered", "numbered"], ["Link", "link"]].map(([lbl, k]) => <button key={k} onClick={() => applyFormat(k)} className="px-3 py-2 text-sm border border-[var(--line)] rounded-lg">{lbl}</button>)}</div>
+                    <input value={title} onChange={(e) => { setTitle(e.target.value); setSaveStatus("Unsaved changes"); }} placeholder="Title" className="serif w-full text-3xl sm:text-4xl outline-none py-4 border-b border-[var(--line)]" />
+                    <input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Subtitle" className="w-full text-lg outline-none py-3 border-b border-[var(--line)]" />
+                    <textarea ref={editorRef} value={content} onChange={(e) => { setContent(e.target.value); setSaveStatus("Unsaved changes"); }} rows={16} placeholder="Write your story…" className="w-full outline-none py-4 leading-relaxed resize-y min-h-[320px]" />
+                  </div>
+                  <aside className="bg-white border rounded-xl p-4 space-y-3 h-fit">
+                    <label className="block text-sm font-medium">Category<select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-2 bg-white">{Ce.map((cOpt) => <option key={cOpt}>{cOpt}</option>)}</select></label>
+                    <label className="block text-sm font-medium">Tags<input value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="writing, practice" className="mt-1 w-full border border-[var(--line)] rounded-lg p-2" /></label>
+                  </aside>
+                </div>
+              </section>
+            )}
+
+            {nav.page === "profile" && viewedProfile && (
+              <section className="max-w-4xl mx-auto py-10">
+                <div className="bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6">
+                  <Avatar name={viewedProfile.name} size={84} color={viewedProfile.avatarColor} />
+                  <div className="flex-1 min-w-0">
+                    <h1 className="serif text-3xl sm:text-4xl flex gap-2 items-center flex-wrap">{viewedProfile.name} {renderBadge(viewedProfile.id)}</h1>
+                    <p className="text-[var(--muted)]">@{viewedProfile.username} · Joined {viewedProfile.joined}</p>
+                    <p className="mt-3 leading-relaxed">{viewedProfile.bio || "This writer has not added a bio yet."}</p>
+                  </div>
+                  {currentUser?.id === viewedProfile.id ? <button onClick={() => { setEditProfForm({ name: viewedProfile.name, bio: viewedProfile.bio || "", website: viewedProfile.website || "", email: viewedProfile.email || "" }); setEditProfOpen(true); }} className="self-start border px-4 py-2 rounded-full text-sm flex gap-2 items-center"><Icon name="PenLine" size={15} /> Edit Profile</button> : renderFollowBtn(viewedProfile)}
+                </div>
+                <div className="grid md:grid-cols-2 gap-5 mt-8">{publishedArticles.filter((a) => a.authorId === viewedProfile.id).map((a) => renderArticleCard(a))}</div>
+              </section>
+            )}
+
+            {nav.page === "dashboard" && (
+              <section className="py-8">
+                <div className="flex flex-wrap gap-4 items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <Avatar name={currentUser ? currentUser.name : "?"} size={64} color={currentUser?.avatarColor} />
+                    <div>
+                      <h1 className="serif text-3xl sm:text-4xl">Welcome back, {currentUser ? currentUser.name : "Writer"}</h1>
+                      <p className="text-[var(--muted)] mt-1">{currentUser ? `@${currentUser.username}` : "Select a profile to manage your stories"}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => startWriter()} className="bg-[var(--ink)] text-white px-5 py-3 rounded-full text-sm flex gap-2 items-center"><Icon name="Plus" size={16} /> Write new article</button>
+                </div>
+                {currentUser ? (
+                  <>
+                    <div className="flex flex-wrap gap-2 mt-8 border-b border-[var(--line)]">
+                      {[["latest", "Latest"], ["drafts", "Drafts"], ["published", "Published"]].map(([k, lbl]) => <button key={k} onClick={() => setDashTab(k)} className={`pb-2 px-2 text-sm ${dashTab === k ? "border-b-2 border-black font-semibold" : "text-[var(--muted)]"}`}>{lbl}</button>)}
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-5 mt-6">
+                      {dashArticles.map((art) => (
+                        <article key={art.id} className="bg-white border border-[var(--line)] rounded-xl overflow-hidden">
+                          <CoverCard cover={art.cover} title={art.title} category={art.category} />
+                          <div className="p-5">
+                            <h3 className="serif text-xl">{art.title}</h3>
+                            <p className="text-sm text-[var(--muted)] mt-1">{art.status} · {Hn(art.createdAt)}</p>
+                            <div className="flex flex-wrap gap-2 mt-4">
+                              <button onClick={() => go({ page: "article", articleId: art.id })} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">View</button>
+                              <button onClick={() => startWriter(art)} className="border border-[var(--line)] px-4 py-2 rounded-full text-sm">Edit</button>
+                              <button onClick={() => deleteArticle(art.id)} className="border border-red-200 text-red-700 px-4 py-2 rounded-full text-sm">Delete</button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="bg-white border rounded-xl p-8 mt-6 text-center"><p>Create or choose a profile to view your dashboard.</p><button onClick={() => setProfileModal(true)} className="mt-4 bg-[var(--ink)] text-white px-5 py-2 rounded-full text-sm">Open Profiles</button></div>
+                )}
+              </section>
+            )}
+
+            {nav.page === "bookmarks" && (
+              <section className="py-8 max-w-5xl mx-auto">
+                <h1 className="serif text-4xl">Bookmarks</h1>
+                <div className="flex gap-2 mt-5">
+                  <button onClick={() => setBookmarkTab("readlater")} className={`px-4 py-2 rounded-full text-sm border ${bookmarkTab === "readlater" ? "bg-[var(--ink)] text-white" : "bg-white"}`}>Read Later ({bookmarkedArticles.length})</button>
+                  <button onClick={() => setBookmarkTab("liked")} className={`px-4 py-2 rounded-full text-sm border ${bookmarkTab === "liked" ? "bg-[var(--ink)] text-white" : "bg-white"}`}>Liked Stories ({likedArticles.length})</button>
+                </div>
+                <div className="grid md:grid-cols-2 gap-5 mt-6">{(bookmarkTab === "readlater" ? bookmarkedArticles : likedArticles).map((a) => renderArticleCard(a))}</div>
+              </section>
+            )}
+
+            {nav.page === "notifications" && (
+              <section className="py-8 max-w-3xl mx-auto">
+                <div className="flex justify-between items-center"><h1 className="serif text-4xl">Notifications</h1><button onClick={() => { setReadNotifs(visibleNotifs.map((n) => n.id)); setToast("Marked all as read."); }} className="border border-[var(--line)] bg-white px-4 py-2 rounded-full text-sm">Mark all read</button></div>
+                <div className="grid gap-3 mt-6">{[...visibleNotifs].reverse().map((nItem) => <div key={nItem.id} className="bg-white border rounded-xl p-4 text-sm">{nItem.text}</div>)}</div>
+              </section>
+            )}
+
+            {nav.page === "admin" && isAdmin && (
+              <section className="py-8 max-w-5xl mx-auto space-y-4">
+                <div className="flex justify-between items-center"><h1 className="serif text-4xl">Admin Panel</h1><button onClick={() => go({ page: "home" })} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">Back to Site</button></div>
+                <div className="flex flex-wrap gap-2">{["overview", "users", "articles", "announcements"].map((t) => <button key={t} onClick={() => setAdminTab(t)} className={`px-4 py-2 rounded-full text-sm border capitalize ${adminTab === t ? "bg-[var(--ink)] text-white" : "bg-white"}`}>{t}</button>)}</div>
+                {adminTab === "overview" && <div className="grid sm:grid-cols-3 gap-4">{[["Profiles", allProfiles.length], ["Published Stories", publishedArticles.length], ["Comments", allComments.length]].map(([lbl, val]) => <div key={lbl} className="bg-white border rounded-xl p-5"><p className="text-xs text-[var(--muted)] uppercase">{lbl}</p><p className="serif text-3xl mt-2">{val}</p></div>)}</div>}
+                {adminTab === "users" && <div className="grid gap-2">{allProfiles.map((p) => <div key={p.id} className="bg-white border rounded-xl p-4 flex justify-between items-center"><span><strong>{p.name}</strong> · @{p.username}</span><button onClick={() => setUserMeta((prev) => ({ ...prev, [p.id]: { ...prev[p.id], verified: !prev[p.id]?.verified } }))} className="border px-3 py-1.5 rounded-full text-xs">{userMeta[p.id]?.verified ? "Unverify" : "Verify"}</button></div>)}</div>}
+                {adminTab === "articles" && <div className="grid gap-2">{allArticles.map((a) => <div key={a.id} className="bg-white border rounded-xl p-4 flex justify-between items-center"><span><strong>{a.title}</strong> · {a.status}</span><button onClick={() => deleteArticle(a.id)} className="border border-red-200 text-red-700 px-3 py-1.5 rounded-full text-xs">Delete</button></div>)}</div>}
+                {adminTab === "announcements" && <div className="bg-white border rounded-xl p-5 space-y-2"><input value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} placeholder="Title" className="w-full border rounded-lg p-2 text-sm" /><textarea value={annMsg} onChange={(e) => setAnnMsg(e.target.value)} placeholder="Message" className="w-full border rounded-lg p-2 text-sm" /><button onClick={() => { if (!annTitle.trim() || !annMsg.trim()) return; setAnnouncements((prev) => [{ id: fn(), title: annTitle, message: annMsg, date: Pn() }, ...prev]); setHomeCfg((prev) => ({ ...prev, announcement: `${annTitle}: ${annMsg}`, announcementVisible: true })); setAnnTitle(""); setAnnMsg(""); logAction("Published announcement"); }} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">Publish Banner</button></div>}
+              </section>
+            )}
+          </main>
+
+          {profileModal && (
+            <div className="fixed inset-0 overflow-y-auto bg-black/40 z-50 p-4 flex items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-2xl p-6 sm:p-8">
+                <div className="flex justify-between items-start"><h2 className="serif text-3xl">Join Inkspace</h2><button onClick={() => setProfileModal(false)} aria-label="Close"><Icon name="X" /></button></div>
+                <form onSubmit={handleQuickProfile} className="grid gap-3 mt-5">
+                  <label className="text-sm font-medium">Display name<input required value={newProf.name} onChange={(e) => setNewProf({ ...newProf, name: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                  <label className="text-sm font-medium">Username<input required value={newProf.username} onChange={(e) => setNewProf({ ...newProf, username: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                  <label className="text-sm font-medium">Email (optional)<input value={newProf.email} onChange={(e) => setNewProf({ ...newProf, email: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                  {formErr && <p className="text-sm text-red-700">{formErr}</p>}
+                  <button disabled={busy} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">{busy ? "Creating…" : "Create profile"}</button>
+                </form>
+                <div className="mt-5 border-t border-[var(--line)] pt-4">
+                  <p className="text-sm font-medium mb-2">Or continue as an existing profile</p>
+                  <div className="flex flex-wrap gap-2">{allProfiles.map((p) => <button key={p.id} onClick={() => { setCurrentProfileId(p.id); setProfileModal(false); setToast(`Continuing as ${p.name}.`); }} className="border border-[var(--line)] rounded-full px-3 py-2 text-sm flex gap-2 items-center"><Avatar name={p.name} size={22} />{p.name}</button>)}</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {editProfOpen && currentUser && (
+            <div className="fixed inset-0 overflow-y-auto bg-black/40 z-50 p-4 flex items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-2xl p-6">
+                <div className="flex justify-between"><h2 className="serif text-2xl">Edit Profile</h2><button onClick={() => setEditProfOpen(false)} aria-label="Close"><Icon name="X" /></button></div>
+                <div className="grid gap-3 mt-5">
+                  <label className="text-sm font-medium">Display name<input value={editProfForm.name} onChange={(e) => setEditProfForm({ ...editProfForm, name: e.target.value })} className="mt-1 w-full border rounded-lg p-3 font-normal" /></label>
+                  <label className="text-sm font-medium">Email<input value={editProfForm.email} onChange={(e) => setEditProfForm({ ...editProfForm, email: e.target.value })} className="mt-1 w-full border rounded-lg p-3 font-normal" /></label>
+                  <label className="text-sm font-medium">Bio<textarea value={editProfForm.bio} onChange={(e) => setEditProfForm({ ...editProfForm, bio: e.target.value })} rows={3} className="mt-1 w-full border rounded-lg p-3 font-normal" /></label>
+                  <button onClick={saveEditProfile} disabled={busy} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">Save changes</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {reportArticleId && (
+            <div className="fixed inset-0 overflow-y-auto bg-black/40 z-50 p-4 flex items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-2xl p-6">
+                <div className="flex justify-between"><h2 className="serif text-2xl">Report story</h2><button onClick={() => setReportArticleId(null)} aria-label="Close"><Icon name="X" /></button></div>
+                <textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} rows={4} className="w-full border rounded-lg p-3 mt-4" placeholder="Describe the concern…" />
+                <button onClick={submitReport} disabled={!reportReason.trim()} className="mt-3 bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">Submit report</button>
+              </div>
+            </div>
+          )}
+
+          <footer className="border-t border-[var(--line)] bg-white pb-16 md:pb-0">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-4">
+              <div className="flex flex-wrap justify-between items-center gap-4 text-sm text-[var(--muted)]">
+                <span className="serif text-base text-[var(--ink)] font-bold">{siteCfg.logoText || "INKSPACE"}</span>
+                <nav className="flex flex-wrap gap-4">
+                  <button onClick={() => go({ page: "home" })}>Home</button>
+                  <button onClick={() => go({ page: "discover" })}>Discover</button>
+                  <button onClick={() => go({ page: "about" })}>About</button>
+                  {isAdmin && <button onClick={() => go({ page: "admin" })}>Admin Panel</button>}
+                  <button onClick={() => startWriter()}>Write</button>
+                </nav>
+              </div>
+              <div className="text-center text-sm">
+                <p>Made with ❤️ by Priyanshu Sharma</p>
+                <p className="text-[var(--muted)] mt-1">© 2026 InkSpace • Your Voice. Your Stories. Your World.</p>
+                <a href={`mailto:${Sn}`} className="underline mt-1 inline-block">{Sn}</a>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    createRoot(document.getElementById("root")).render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  </script>
+</body>
+</html>
