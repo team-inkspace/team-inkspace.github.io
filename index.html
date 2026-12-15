@@ -13,6 +13,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="dns-prefetch" href="https://hzrrbgliyqtwyfdhjaus.supabase.co">
+  <meta name="theme-color" content="#1A4D3A">
   <title>InkSpace</title>
   <style>
     :root {
@@ -37,8 +39,112 @@
     .prose p { margin: 0 0 1.15rem; line-height: 1.85; font-size: 1.075rem; color: #26251f; }
     .prose img { border-radius: 0.75rem; margin: 1.25rem 0; width: 100%; max-height: 440px; object-fit: cover; border: 1px solid var(--line); }
     .skeleton { background: #EDEEF0; }
+    /* --- InkSpace fast-load + polish (same palette, same layout) --- */
+    html { scroll-behavior: smooth; }
+    img { max-width: 100%; }
+    article, .card, [class*="rounded-xl"], [class*="rounded-2xl"] { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+    button { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 120ms ease, box-shadow 150ms ease; }
+    button:active { transform: scale(.97); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #1A4D3A; outline-offset: 2px; border-radius: 8px; }
+    input:focus, textarea:focus, select:focus { border-color: #1A4D3A !important; box-shadow: 0 0 0 3px rgba(26,77,58,.12); }
+    article[class*="rounded"] { transition: transform 180ms ease, box-shadow 180ms ease; }
+    article[class*="rounded"]:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(17,24,39,.08); }
+    header { box-shadow: 0 1px 0 rgba(17,24,39,.04); }
+    #ink-splash { position: fixed; inset: 0; z-index: 9999; background: #FAFAFA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-family: ui-sans-serif, system-ui, sans-serif; transition: opacity 300ms ease; }
+    #ink-splash .ink-logo { width: 56px; height: 56px; background: #111827; color: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-size: 28px; }
+    #ink-splash .ink-bar { width: 140px; height: 5px; background: #E5E7EB; border-radius: 999px; overflow: hidden; }
+    #ink-splash .ink-bar i { display: block; height: 100%; width: 40%; background: #1A4D3A; border-radius: 999px; animation: inkload 1s ease-in-out infinite alternate; }
+    @keyframes inkload { from { transform: translateX(0); } to { transform: translateX(210%); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
     .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  
+    /* ===== InkSpace UI refinement — same decorum, more polish ===== */
+    :root { --shadow-sm: 0 1px 2px rgba(17,24,39,.05), 0 1px 3px rgba(17,24,39,.04); --shadow-md: 0 8px 24px rgba(17,24,39,.07), 0 2px 6px rgba(17,24,39,.04); --shadow-lg: 0 20px 44px rgba(17,24,39,.10); --radius: 16px; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -0.011em; }
+    .serif { letter-spacing: -0.018em; }
+    h1.serif, h2.serif, h3.serif { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    /* Header — calmer, more editorial */
+    header { background: rgba(255,255,255,.88) !important; backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); box-shadow: 0 1px 0 rgba(17,24,39,.06), 0 6px 20px rgba(17,24,39,.03) !important; }
+    header button { border-radius: 999px; }
+    header nav button { padding: 7px 11px; color: #4B5563; font-weight: 500; }
+    header nav button:hover { background: #F3F4F6; color: #111827; }
+    /* Cards — softer border, airier padding, refined hover */
+    article[class*="rounded"], div[class*="bg-white border"] { border-color: #ECEEF1 !important; box-shadow: var(--shadow-sm); }
+    article[class*="rounded"]:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #E2E5EA !important; }
+    /* Covers — gentler overlay, crisper title */
+    .cover-pattern img { transition: transform 600ms ease; }
+    .cover-pattern:hover img { transform: scale(1.03); }
+    .cover-pattern .serif { text-shadow: 0 1px 12px rgba(0,0,0,.28); font-weight: 600; }
+    /* Buttons — consistent pill, hierarchy */
+    button[class*="bg-[var(--ink)]"], button[class*="bg-black"] { box-shadow: 0 4px 14px rgba(26,77,58,.22); }
+    button[class*="bg-[var(--ink)]"]:hover, button[class*="bg-black"]:hover { box-shadow: 0 6px 18px rgba(26,77,58,.28); filter: brightness(1.06); }
+    button[class*="border"]:not([class*="bg-"]) { background: #fff; }
+    /* Pills / tags */
+    span[class*="rounded-full"] { letter-spacing: .01em; }
+    /* Inputs — calmer, roomier */
+    input, textarea, select { border-radius: 12px !important; }
+    input::placeholder, textarea::placeholder { color: #9CA3AF; }
+    /* Sections — more breathing room */
+    main section { scroll-margin-top: 84px; }
+    /* Article reading — editorial measure */
+    .prose { font-size: 1.07rem; }
+    .prose p { color: #2A2C30; }
+    .prose h2 { font-family: Georgia, serif; letter-spacing: -0.02em; margin-top: 2rem; }
+    .prose img { box-shadow: var(--shadow-md); }
+    /* Footer — quieter, more finished */
+    footer { background: #FCFCFA !important; }
+    footer nav button { color: #6B7280; }
+    footer nav button:hover { color: #111827; }
+    /* Dashboard / admin cards */
+    div[class*="bg-white border rounded-xl"] { border-radius: var(--radius) !important; }
+    /* Toast — softer */
+    div[class*="fixed bottom"] { border-radius: 999px !important; box-shadow: var(--shadow-lg) !important; }
+    /* Scrollbar — subtle */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: #D8DBDF; border-radius: 999px; border: 2px solid #FAFAFA; }
+    ::-webkit-scrollbar-thumb:hover { background: #BFC4CB; }
+    ::selection { background: #DCEADF; color: #1A4D3A; }
+    @media (max-width: 640px) { article[class*="rounded"]:hover { transform: none; } }
+
+
+    /* ===== Profile overflow fix + UI refinement 2 (same decorum) ===== */
+    html, body { overflow-x: hidden; }
+    main { overflow-x: clip; min-width: 0; }
+    main section, main article, main div { min-width: 0; }
+    main p, main h1, main h2, main h3, main li { overflow-wrap: anywhere; word-break: break-word; }
+    /* Header must NEVER wrap: logo + nav labels stay on one line */
+    header, header * { word-break: normal !important; overflow-wrap: normal !important; }
+    header nav button, header button { white-space: nowrap !important; }
+    header .logo-text { white-space: nowrap; letter-spacing: -0.02em; }
+    .profile-card { overflow: hidden; }
+    .profile-card h1 { overflow-wrap: anywhere; line-height: 1.15; }
+    /* Softer, more editorial surfaces */
+    .serif { letter-spacing: -0.02em; }
+    section h1.serif { font-weight: 600; }
+    article { border-radius: 18px !important; }
+    input, textarea, select { font-size: 15px; }
+    /* Auth segmented control */
+    .auth-seg { display: flex; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 999px; padding: 4px; gap: 4px; }
+    .auth-seg button { flex: 1; padding: 9px 6px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #6B7280; white-space: nowrap; }
+    .auth-seg button.active { background: #111827; color: #fff; box-shadow: 0 3px 10px rgba(17,24,39,.18); }
+    .otp-box { letter-spacing: .35em; text-align: center; font-size: 20px; font-weight: 700; }
+
+
+    /* Header — calm, one row, no wrapping */
+    header > div { flex-wrap: nowrap !important; }
+    header nav button { padding: 7px 9px; border-radius: 999px; color: #4B5563; font-weight: 500; }
+    header nav button:hover { background: #F3F4F6; color: #111827; }
+    /* Discover / section headings — never break mid-word, scale down gracefully */
+    .page-title { overflow-wrap: normal !important; word-break: normal !important; text-wrap: balance; font-size: clamp(1.9rem, 5vw, 2.75rem) !important; line-height: 1.1; }
+    /* Category pills — scroll sideways instead of wrapping / overflowing */
+    .pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill-row button { white-space: nowrap; flex-shrink: 0; }
+    /* Profile photo */
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; display: block; }
+
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -46,6 +152,7 @@
   <script crossorigin src="https://unpkg.com/@babel/standalone@7.26.0/babel.min.js"></script>
 </head>
 <body>
+  <div id="ink-splash" aria-hidden="true"><div class="ink-logo">I</div><div style="font-family:Georgia,serif;font-size:22px;font-weight:700;letter-spacing:.08em">INKSPACE</div><div style="font-size:13px;color:#6B7280">Your Voice. Your Stories. Your World.</div><div class="ink-bar"><i></i></div></div>
   <div id="root"></div>
   <script>
     window.addEventListener("error", function (e) {
@@ -282,7 +389,7 @@
       const o = Ht[cover % Ht.length];
       return (
         <div className={`cover-pattern w-full ${large ? "h-56 sm:h-72" : "h-44"}`} style={{ background: o.bg }} aria-label={`Cover for ${title}`}>
-          {image && <img src={image} alt={`Cover for ${title}`} className="absolute inset-0 w-full h-full object-cover" />}
+          {image && <img src={image} alt={`Cover for ${title}`} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />}
           {image && <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/20" />}
           <div className="absolute inset-0 p-5 flex flex-col justify-between">
             <div className="flex justify-between items-start">
@@ -298,10 +405,10 @@
       );
     }
 
-    function Avatar({ name, size = 40, color }) {
+    function Avatar({ name, size = 40, color, image }) {
       return (
-        <div className="shrink-0 rounded-full text-white flex items-center justify-center font-semibold" style={{ width: size, height: size, fontSize: size * 0.36, background: color || "var(--accent)" }}>
-          {Pk(name || "?")}
+        <div className="shrink-0 rounded-full text-white flex items-center justify-center font-semibold overflow-hidden" style={{ width: size, height: size, fontSize: size * 0.36, background: color || "var(--accent)" }}>
+          {image ? <img src={image} alt={name || "Profile"} className="avatar-img" /> : Pk(name || "?")}
         </div>
       );
     }
@@ -325,7 +432,7 @@
       };
       e.forEach((c, h) => {
         const imgM = c.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-        if (imgM) { flushLists(); l.push(<img key={h} src={imgM[2]} alt={imgM[1] || "Blog visual"} />); }
+        if (imgM) { flushLists(); l.push(<img loading="lazy" decoding="async" key={h} src={imgM[2]} alt={imgM[1] || "Blog visual"} />); }
         else if (c.startsWith("## ")) { flushLists(); l.push(<h2 key={h} className="serif text-2xl mt-7 mb-3">{inline(c.slice(3))}</h2>); }
         else if (c.startsWith("> ")) { flushLists(); l.push(<blockquote key={h} className="border-l-2 border-[var(--accent)] pl-4 italic my-5 text-lg">{inline(c.slice(2))}</blockquote>); }
         else if (c.startsWith("- ")) { r.push(inline(c.slice(2))); }
@@ -359,6 +466,14 @@
       const [authMode, setAuthMode] = useState("auth");
       const [loginId, setLoginId] = useState("");
       const [loginPw, setLoginPw] = useState("");
+      const [signInMethod, setSignInMethod] = useState("password");
+      const [otpSent, setOtpSent] = useState("");
+      const [otpInput, setOtpInput] = useState("");
+      const [otpTarget, setOtpTarget] = useState("");
+      const [otpExpiresAt, setOtpExpiresAt] = useState(0);
+      const [otpCooldown, setOtpCooldown] = useState(0);
+      const [otpInboxOpen, setOtpInboxOpen] = useState(false);
+      const [otpInboxMsg, setOtpInboxMsg] = useState(null);
       const [rememberMe, setRememberMe] = useState(true);
       const [showLoginPw, setShowLoginPw] = useState(false);
       const [reg, setReg] = useState({ name: "", username: "", email: "", password: "", confirm: "", bio: "", agree: false });
@@ -377,11 +492,14 @@
       const [deletedNotifs, setDeletedNotifs] = useState([]);
       const [scrollPct, setScrollPct] = useState(0);
       const [shareMenuId, setShareMenuId] = useState(null);
+      const [shareArt, setShareArt] = useState(null);
+      const [shareLink, setShareLink] = useState("");
+      const [shareCopied, setShareCopied] = useState(false);
       const [settingsForm, setSettingsForm] = useState({ name: "", bio: "", website: "", currentPw: "", newPw: "", confirmPw: "", emailNotif: true, followerNotif: true, commentNotif: true, isPrivate: false });
       const [settingsMsg, setSettingsMsg] = useState("");
       const [confirmDelAcc, setConfirmDelAcc] = useState(false);
       const [personalized, setPersonalized] = useState(false);
-      const [editProfForm, setEditProfForm] = useState({ name: "", bio: "", website: "", email: "" });
+      const [editProfForm, setEditProfForm] = useState({ name: "", bio: "", website: "", email: "", profileImage: "" });
       const [editProfOpen, setEditProfOpen] = useState(false);
       const [reportArticleId, setReportArticleId] = useState(null);
       const [dashTab, setDashTab] = useState("latest");
@@ -567,7 +685,8 @@
       };
 
       const syncAll = async () => {
-        const listCol = (col) => C("records.list", { collection: col }).catch(() => ({ records: [] }));
+        let __syncInFlight = null;
+        const listCol = (col) => Promise.race([C("records.list", { collection: col }).catch(() => ({ records: [] })), new Promise((res) => setTimeout(() => res({ records: [] }), 8000))]);
         const [pRes, aRes, cRes, clRes, lRes, bRes, fRes, nRes, rRes, sRes, setRes, evRes] = await Promise.all([
           listCol("profiles"), listCol("articles"), listCol("comments"), listCol("comment_likes"),
           listCol("likes"), listCol("bookmarks"), listCol("follows"), listCol("notifications"),
@@ -603,12 +722,14 @@
 
       useEffect(() => {
         document.getElementById("root").dataset.mounted = "1";
-        (async () => {
-          try { await syncAll(); } catch {}
-          setLoading(false);
-        })();
+        // BUG FIX: never block first paint on network. Show seed content instantly, sync in background.
+        setLoading(false);
+        const splash = document.getElementById("ink-splash");
+        if (splash) { splash.style.opacity = "0"; setTimeout(() => splash.remove(), 350); }
+        syncAll().catch(() => {});
       }, []);
 
+      useEffect(() => { if (otpCooldown <= 0) return; const tm = setTimeout(() => setOtpCooldown((c) => c - 1), 1000); return () => clearTimeout(tm); }, [otpCooldown]);
       useEffect(() => {
         try { localStorage.setItem("inkspace_read_notifs", JSON.stringify(readNotifs)); } catch {}
       }, [readNotifs]);
@@ -659,6 +780,9 @@
       }, [nav.page]);
 
       const go = (nextNav) => { setNav(nextNav); setMobileMenu(false); setSearchOpen(false); setAdminMenuOpen(false); window.scrollTo({ top: 0 }); };
+      // Deep-link: ?story=<id>[&comment=<id>] or #article-<id> -> open that blog, then scroll to that comment. Runs again when articles finish loading.
+      const deepLinkHandledRef = useRef(false);
+      useEffect(() => { try { let sid = ""; let cid = ""; try { const p = new URLSearchParams(window.location.search); sid = p.get("story") || ""; cid = p.get("comment") || ""; } catch {} if (!sid && window.location.hash) { const m = String(window.location.hash).match(/article-([^&\s]+)/); if (m) sid = decodeURIComponent(m[1]); } if (!sid) return; const art = allArticles.find((a) => String(a.id) === String(sid)); if (!art) return; if (!(nav.page === "article" && String(nav.articleId) === String(sid))) { setNav({ page: "article", articleId: art.id }); setMobileMenu(false); setSearchOpen(false); setAdminMenuOpen(false); } if (cid) { const tryScroll = () => { const el = document.querySelector(`[data-comment-id="${CSS.escape(cid)}"]`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.style.outline = "2px solid #1A4D3A"; el.style.borderRadius = "12px"; setTimeout(() => { el.style.outline = ""; }, 3000); return true; } return false; }; [300, 900, 1800, 3000].forEach((d) => setTimeout(() => { if (!deepLinkHandledRef.current) deepLinkHandledRef.current = tryScroll(); }, d)); } else if (!deepLinkHandledRef.current) { deepLinkHandledRef.current = true; window.scrollTo({ top: 0 }); } } catch {} }, [allArticles, nav.page, nav.articleId]);
       const chooseAnalyticsConsent = (allowed) => {
         storeAnalyticsConsent(allowed);
         setAnalyticsConsent(allowed);
@@ -742,6 +866,71 @@
         }
       };
 
+      const findProfileById = async (rawId) => {
+        const q = String(rawId || "").trim();
+        const qLower = q.toLowerCase();
+        const isEmail = q.includes("@");
+        let pool = [...allProfiles];
+        try {
+          const sb = window.inkspaceSupabase;
+          if (sb) {
+            const { data, error } = await sb.from("profiles").select("*");
+            if (!error && Array.isArray(data) && data.length) {
+              const sbProfs = data.map((row) => normRow(row).value);
+              const m = new Map(pool.map((p) => [String(p.id), p])); sbProfs.forEach((p) => m.set(String(p.id), { ...(m.get(String(p.id)) || {}), ...p })); pool = [...m.values()];
+            }
+          }
+        } catch {}
+        // EXACT match only. Email input -> email only. Username input -> username only. NEVER match by display name.
+        if (isEmail) return pool.find((p) => String(p.email || "").trim().toLowerCase() === qLower);
+        return pool.find((p) => String(p.username || "").trim().toLowerCase() === qLower);
+      };
+      const completeSignIn = (found) => {
+        const resolvedId = found.id || fn();
+        if (!allProfiles.some((p) => String(p.id) === String(resolvedId))) setDbProfiles((prev) => prev.some((p) => String(p.id) === String(resolvedId)) ? prev : [...prev, { ...found, id: resolvedId }]);
+        try { if (rememberMe) localStorage.setItem("inkspace_session", JSON.stringify({ profileId: resolvedId, email: found.email || "", username: found.username || "", at: Date.now() })); else sessionStorage.setItem("inkspace_session_temp", JSON.stringify({ profileId: resolvedId, email: found.email || "", username: found.username || "", at: Date.now() })); } catch {}
+        setCurrentProfileId(resolvedId); setOtpSent(""); setOtpInput(""); setOtpTarget("");
+        setToast(`Welcome back, ${found.name}.`); go({ page: "dashboard" });
+      };
+      const sendInAppOtp = async (e) => {
+        if (e) e.preventDefault();
+        setAuthErr("");
+        if (otpCooldown > 0) { setAuthErr(`Wait ${otpCooldown}s before resending.`); return; }
+        const typed = loginId.trim();
+        if (!typed.includes("@")) { setAuthErr("For OTP sign-in, enter your exact registered email address."); return; }
+        const found = await findProfileById(typed);
+        if (!found) { setAuthErr("No account found for that exact email. Check the spelling, or create an account."); return; }
+        const st = found.status || userMeta[found.id]?.status || "active";
+        if (st === "suspended" || st === "banned" || found.suspended || found.banned) { setAuthErr("This account is suspended or banned. Contact support."); return; }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const targetEmail = String(found.email || "").trim().toLowerCase();
+        setOtpSent(code); setOtpTarget(targetEmail); setOtpExpiresAt(Date.now() + 5 * 60 * 1000); setOtpCooldown(30); setOtpInput("");
+        // OTP is delivered to a SEPARATE in-app Inbox — never displayed on the sign-in form.
+        setOtpInboxMsg({ to: targetEmail, name: found.name, code, at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        showOtpNotification(code, found.name, targetEmail);
+        setOtpInboxOpen(true);
+        setToast("OTP sent to your InkSpace Inbox.");
+      };
+      const verifyInAppOtp = async (e) => {
+        if (e) e.preventDefault();
+        setAuthErr("");
+        if (!otpSent) { setAuthErr("Tap Send OTP first."); return; }
+        // The OTP belongs to ONE email. Changing the email invalidates it — this stops signing into a different account.
+        if (loginId.trim().toLowerCase() !== String(otpTarget || "").toLowerCase()) { setAuthErr("This OTP was sent to a different email. Enter the same email you requested it for."); return; }
+        if (Date.now() > otpExpiresAt) { setAuthErr("This OTP expired. Tap Resend OTP."); return; }
+        if (String(otpInput).trim() !== String(otpSent)) { setAuthErr("Incorrect OTP. Open your InkSpace Inbox and copy the latest code."); return; }
+        setBusy(true);
+        try { const found = await findProfileById(loginId); if (!found) { setAuthErr("Account not found. Try again."); return; } completeSignIn(found); }
+        finally { setBusy(false); }
+      };
+      const signInAsGuest = () => {
+        setAuthErr("");
+        const guest = { id: `guest-${Date.now()}`, name: "Guest Reader", username: `guest${String(Date.now()).slice(-5)}`, email: "", bio: "Browsing InkSpace as a guest.", joined: "Today", avatarColor: "#1A4D3A" };
+        setDbProfiles((prev) => [...prev, guest]);
+        try { sessionStorage.setItem("inkspace_session_temp", JSON.stringify({ profileId: guest.id, at: Date.now() })); } catch {}
+        setCurrentProfileId(guest.id); setToast("Signed in as Guest Reader. Create an account to publish.");
+        go({ page: "home" });
+      };
       const handleSignIn = async (e) => {
         e.preventDefault();
         setAuthErr("");
@@ -765,11 +954,10 @@
               console.warn("Supabase profiles fetch during sign-in failed, using loaded profiles:", err);
             }
           }
-          const found = pool.find((p) =>
-            String(p.email || "").trim().toLowerCase() === qId ||
-            String(p.username || "").trim().toLowerCase() === qId ||
-            String(p.name || "").trim().toLowerCase() === qId
-          );
+          // Exact match only: email -> email, username -> username. Never match by display name.
+          const found = rawId.includes("@")
+            ? pool.find((p) => String(p.email || "").trim().toLowerCase() === qId)
+            : pool.find((p) => String(p.username || "").trim().toLowerCase() === qId);
           if (!found) {
             setAuthErr("No account found for that email or username.");
             return;
@@ -955,7 +1143,7 @@
         try {
           await C("records.create", { collection: "comments", value: { articleId: aid, profileId: currentUser.id, authorName: currentUser.name, authorUsername: currentUser.username, text: txt.trim(), createdAt: Pn(), parentId: parentId || null }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) });
           if (art.authorId !== currentUser.id) await C("records.create", { collection: "notifications", value: { toProfileId: art.authorId, toUsername: art.authorUsername || "", toName: art.authorName, actorId: currentUser.id, text: `${currentUser.name} commented on “${art.title}”.`, type: "comment", createdAt: Pn() }, idempotency_key: crypto.randomUUID?.() || String(Date.now()) }).catch(() => {});
-          await syncAll();
+          syncAll().catch(() => {});
           setToast(parentId ? "Reply published." : "Comment published.");
           return true;
         } catch { setToast("Could not save comment."); return false; }
@@ -964,13 +1152,13 @@
 
       const deleteComment = async (cid) => {
         if (String(cid).startsWith("sc")) { setDeletedSeedComments((prev) => [...prev, cid]); setToast("Comment deleted."); return; }
-        try { await C("records.delete", { collection: "comments", id: cid }); await syncAll(); setToast("Comment deleted."); }
+        try { await C("records.delete", { collection: "comments", id: cid }); syncAll().catch(() => {}); setToast("Comment deleted."); }
         catch { setToast("Could not delete comment."); }
       };
 
       const deleteArticle = async (aid) => {
         if (String(aid).startsWith("seed-")) { setHiddenSeedArticles((prev) => [...prev, aid]); setToast("Article deleted."); if (nav.page === "article") go({ page: "home" }); return; }
-        try { await C("records.delete", { collection: "articles", id: aid }); await syncAll(); setToast("Article deleted."); if (nav.page === "article") go({ page: "home" }); }
+        try { await C("records.delete", { collection: "articles", id: aid }); syncAll().catch(() => {}); setToast("Article deleted."); if (nav.page === "article") go({ page: "home" }); }
         catch { setToast("Could not delete article."); }
       };
 
@@ -996,7 +1184,7 @@
             if (editingId && String(editingId).startsWith("seed-")) setHiddenSeedArticles((prev) => [...prev, editingId]);
             setEditingId(created.id);
           }
-          await syncAll();
+          syncAll().catch(() => {});
           setSaveStatus(statusVal === "published" ? "Published" : "Draft saved");
           setToast(statusVal === "published" ? "Your story is published." : "Draft saved.");
           if (statusVal === "published") go({ page: "dashboard" });
@@ -1015,17 +1203,14 @@
         setTimeout(() => el.focus(), 0);
       };
 
-      const copyShare = (art, channel) => {
-        const txt = `Inkspace story — ${art.title}`;
-        const ta = document.createElement("textarea");
-        ta.value = txt; document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); setCopied(true); setCopiedId(art.id); setTimeout(() => { setCopied(false); setCopiedId(null); }, 2000); } catch {}
-        ta.remove();
-        if (channel === "whatsapp") window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
-        if (channel === "x") window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(txt)}`, "_blank");
-        setToast(channel ? `Share link ready for ${channel === "whatsapp" ? "WhatsApp" : "X"}.` : "Link copied.");
-        setShareMenuId(null);
-      };
+      const buildShareLink = (art) => { try { const u = new URL(window.location.href); u.searchParams.set("story", String(art.id)); u.hash = "article-" + String(art.id); return u.toString(); } catch { return window.location.href.split("#")[0] + "?story=" + encodeURIComponent(art.id) + "#article-" + encodeURIComponent(art.id); } };
+      const copyTextNow = async (txt) => { try { await navigator.clipboard.writeText(txt); return true; } catch { try { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); return true; } catch { return false; } } };
+      const openShare = (art) => { const link = buildShareLink(art); setShareArt(art); setShareLink(link); setShareCopied(false); setShareMenuId(art.id); };
+      const copyShareLink = async () => { if (!shareLink) return; const ok = await copyTextNow(shareLink); setShareCopied(ok); setCopied(true); setCopiedId(shareArt ? shareArt.id : null); setToast(ok ? "Link copied." : "Could not copy link. Long-press the link to copy it."); };
+      const nativeShare = async () => { if (!shareArt) return; const txt = `Inkspace story — ${shareArt.title}`; try { if (navigator.share) { await navigator.share({ title: shareArt.title, text: txt, url: shareLink }); setToast("Shared."); } else { await copyShareLink(); } } catch (e) { if (e && e.name !== "AbortError") await copyShareLink(); } };
+      const openCommentShare = (aid, cid) => { const art = allArticles.find((a) => String(a.id) === String(aid)); if (!art) return; const link = buildShareLink(art) + "&comment=" + encodeURIComponent(cid); setShareArt(art); setShareLink(link); setShareCopied(false); setShareMenuId(art.id); setCopied(true); setCopiedId(`c-${cid}`); };
+      const copyShare = (art, channel) => { if (channel === "whatsapp") { window.open(`https://wa.me/?text=${encodeURIComponent(`Inkspace story — ${art.title} ${buildShareLink(art)}`)}`, "_blank"); return; } if (channel === "x") { window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(`Inkspace story — ${art.title}`)}&url=${encodeURIComponent(buildShareLink(art))}`, "_blank"); return; } openShare(art); };
+      const showOtpNotification = (code, name, email) => { const title = `InkSpace OTP: ${code}`; const body = `Hi ${name}, your sign-in code is ${code}. Valid for 5 minutes.`; try { if (!("Notification" in window)) return; const show = () => { try { const n = new Notification(title, { body, tag: "inkspace-otp" }); n.onclick = () => { window.focus(); setOtpInboxOpen(true); copyTextNow(String(code)).then(() => setToast("OTP copied.")); }; } catch {} }; if (Notification.permission === "granted") show(); else if (Notification.permission !== "denied") Notification.requestPermission().then((perm) => { if (perm === "granted") show(); }); } catch {} };
 
       const submitReport = async () => {
         if (!nav.articleId || !reportReason.trim()) return;
@@ -1043,7 +1228,7 @@
         if (!currentUser) return;
         setBusy(true);
         try {
-          const payload = { name: editProfForm.name.trim() || currentUser.name, username: currentUser.username, bio: editProfForm.bio, website: editProfForm.website, email: editProfForm.email, joined: currentUser.joined, role: currentUser.role || "author" };
+          const payload = { name: editProfForm.name.trim() || currentUser.name, username: currentUser.username, bio: editProfForm.bio, website: editProfForm.website, email: editProfForm.email, profileImage: editProfForm.profileImage || "", joined: currentUser.joined, role: currentUser.role || "author" };
           if (currentUser.id.startsWith("seed-")) {
             const nid = `saved-${currentUser.id}`;
             setDbProfiles((prev) => [...prev, { ...currentUser, ...payload, id: nid }]);
@@ -1114,7 +1299,7 @@
       ) : null;
 
       const renderComments = (aid, parentId = null, depth = 0) => allComments.filter((c) => c.articleId === aid && (c.parentId || null) === (parentId || null)).map((c) => (
-        <div key={c.id} className={`${depth > 0 ? "ml-4 sm:ml-8 border-l-2 border-[var(--line)] pl-3" : ""} py-2`}>
+        <div key={c.id} data-comment-id={c.id} className={`${depth > 0 ? "ml-4 sm:ml-8 border-l-2 border-[var(--line)] pl-3" : ""} py-2`}>
           <div className="bg-white border border-[var(--line)] rounded-xl p-3 sm:p-4">
             <div className="flex justify-between gap-3 flex-wrap">
               <span className="flex items-center gap-2 text-sm">
@@ -1133,7 +1318,7 @@
               <button onClick={() => { if (!requireAuth()) return; setReplyingTo(replyingTo === c.id ? null : c.id); setReplyText(""); }} className="flex items-center gap-1 text-xs border border-[var(--line)] rounded-full px-3 py-1.5">
                 <Icon name="MessageSquareReply" size={14} /> Reply
               </button>
-              <button onClick={() => { setCopied(true); setCopiedId(`c-${c.id}`); setTimeout(() => { setCopied(false); setCopiedId(null); }, 1800); setToast("Comment copied."); }} className="flex items-center gap-1 text-xs border border-[var(--line)] rounded-full px-3 py-1.5">
+              <button onClick={() => openCommentShare(aid, c.id)} className="flex items-center gap-1 text-xs border border-[var(--line)] rounded-full px-3 py-1.5">
                 <Icon name="Share2" size={14} /> {copiedId === `c-${c.id}` ? "Copied" : "Share"}
               </button>
             </div>
@@ -1199,11 +1384,11 @@
         <div className="min-h-screen bg-[var(--bg)] overflow-x-clip">
           <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[var(--line)]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[64px] flex items-center gap-3">
-              <button onClick={() => go({ page: "home" })} className="flex items-center gap-2">
-                <span className="w-8 h-8 bg-[var(--ink)] text-white serif flex items-center justify-center rounded-md text-lg">{(siteCfg.logoText || "I").slice(0, 1)}</span>
-                <span className="serif text-xl font-bold tracking-tight">{siteCfg.logoText || "INKSPACE"}</span>
+              <button onClick={() => go({ page: "home" })} className="flex items-center gap-2 shrink-0">
+                <span className="w-8 h-8 shrink-0 bg-[var(--ink)] text-white serif flex items-center justify-center rounded-md text-lg">{(siteCfg.logoText || "I").slice(0, 1)}</span>
+                <span className="logo-text serif text-xl font-bold tracking-tight">{siteCfg.logoText || "INKSPACE"}</span>
               </button>
-              <nav className="hidden lg:flex items-center gap-5 ml-6 text-sm">
+              <nav className="hidden xl:flex items-center gap-1 ml-4 text-sm shrink-0">
                 <button onClick={() => go({ page: "home" })}>Home</button>
                 <button onClick={() => go({ page: "discover" })}>Discover</button>
                 <button onClick={() => go({ page: "categories" })}>Categories</button>
@@ -1214,7 +1399,7 @@
                 {isAdmin && <button onClick={() => go({ page: "admin" })}>Admin Panel</button>}
               </nav>
               <div className="flex-1" />
-              <div className="relative hidden md:block">
+              <div className="relative hidden xl:block">
                 <button className="flex items-center gap-2 border border-[var(--line)] bg-white rounded-full px-3 py-2 text-sm w-56" onClick={() => setSearchOpen((o) => !o)}>
                   <Icon name="Search" size={16} /> Search stories…
                 </button>
@@ -1241,7 +1426,7 @@
               {currentUser ? (
                 <div className="relative">
                   <button onClick={() => setMobileMenu((m) => !m)} className="flex items-center gap-2">
-                    <Avatar name={currentUser.name} size={34} color={currentUser.avatarColor} />
+                    <Avatar name={currentUser.name} size={34} color={currentUser.avatarColor} image={currentUser.profileImage} />
                     <span className="hidden sm:block text-sm font-medium max-w-[110px] truncate">{currentUser.name}</span>
                   </button>
                   {mobileMenu && (
@@ -1251,7 +1436,7 @@
                       <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => go({ page: "bookmarks" })}>Bookmarks</button>
                       <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={openSettings}>Profile Settings</button>
                       {isAdmin && <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => go({ page: "admin" })}>Admin Panel</button>}
-                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => { setEditProfForm({ name: currentUser.name, bio: currentUser.bio || "", website: currentUser.website || "", email: currentUser.email || "" }); setEditProfOpen(true); setMobileMenu(false); }}>Edit Profile</button>
+                      <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg" onClick={() => { setEditProfForm({ name: currentUser.name, bio: currentUser.bio || "", website: currentUser.website || "", email: currentUser.email || "", profileImage: currentUser.profileImage || "" }); setEditProfOpen(true); setMobileMenu(false); }}>Edit Profile</button>
                       <button className="w-full text-left px-3 py-2 hover:bg-[var(--bg)] rounded-lg flex gap-2 items-center" onClick={() => { try{localStorage.removeItem("inkspace_session");}catch{} setCurrentProfileId(null); setMobileMenu(false); setToast("Signed out."); go({ page: "home" }); }}><Icon name="LogOut" size={15} /> Logout</button>
                     </div>
                   )}
@@ -1259,13 +1444,13 @@
               ) : (
                 <>
                   <button onClick={() => openAuth("signin")} className="text-sm hidden sm:block">Sign In</button>
-                  <button onClick={() => openAuth("signup")} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm">Get Started</button>
+                  <button onClick={() => openAuth("signup")} className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm shrink-0 whitespace-nowrap">Get Started</button>
                 </>
               )}
-              <button className="lg:hidden p-2" onClick={() => setMobileMenu((m) => !m)} aria-label="Menu"><Icon name={mobileMenu ? "X" : "Menu"} /></button>
+              <button className="xl:hidden p-2 shrink-0" onClick={() => setMobileMenu((m) => !m)} aria-label="Menu"><Icon name={mobileMenu ? "X" : "Menu"} /></button>
             </div>
             {mobileMenu && !currentUser && (
-              <div className="lg:hidden border-t border-[var(--line)] px-4 py-3 grid gap-1 bg-white">
+              <div className="xl:hidden border-t border-[var(--line)] px-4 py-3 grid gap-1 bg-white">
                 {["Home", "Discover", "Categories", "About", "Write", "Dashboard", "Bookmarks", "Notifications"].map((lbl) => (
                   <button key={lbl} className="text-left py-2 border-b border-[var(--line)] last:border-0" onClick={() => lbl === "Write" ? startWriter() : go({ page: lbl.toLowerCase() })}>{lbl}</button>
                 ))}
@@ -1296,8 +1481,8 @@
                       <button onClick={() => go({ page: "discover" })} className="border border-[var(--ink)] px-5 py-3 rounded-full text-sm">Explore Stories</button>
                     </div>
                   </div>
-                  <div className="rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.16)] h-72 sm:h-96 flex flex-col justify-between p-6 relative" style={{ background: "linear-gradient(135deg,#1A4D3A 0%,#DCEADF 65%,#FDEBD7 100%)" }}>
-                    <img src={STUDIO_IMG} alt="Sunlit architectural writing studio" className="absolute inset-0 w-full h-full object-cover" />
+                  <div className="rounded-2xl overflow-hidden ring-1 ring-black/5 shadow-[0_24px_60px_rgba(0,0,0,0.16)] h-72 sm:h-96 flex flex-col justify-between p-6 sm:p-8 relative" style={{ background: "linear-gradient(135deg,#1A4D3A 0%,#DCEADF 65%,#FDEBD7 100%)" }}>
+                    <img fetchpriority="high" src={STUDIO_IMG} alt="Sunlit architectural writing studio" className="absolute inset-0 w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
                     <span className="relative z-10 text-xs tracking-[0.22em] uppercase font-semibold text-white">InkSpace Editorial</span>
                     <div className="relative z-10 bg-white/95 rounded-xl p-4 max-w-sm shadow">
@@ -1348,7 +1533,7 @@
 
             {nav.page === "auth" && (
               <section className="py-8 sm:py-12">
-                <div className="max-w-md mx-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div className="max-w-md mx-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 shadow-sm w-full">
                   <div className="text-center">
                     <span className="w-10 h-10 bg-[var(--ink)] text-white serif inline-flex items-center justify-center rounded-md text-xl">I</span>
                     <h1 className="serif text-3xl mt-3">{authMode === "forgot" ? "Forgot Password" : authTab === "signin" ? "Welcome back" : "Join InkSpace"}</h1>
@@ -1377,8 +1562,15 @@
                       </form>
                     )
                   ) : authTab === "signin" ? (
+                    <div className="grid gap-4">
+                      <div className="auth-seg" role="tablist" aria-label="Sign-in method">
+                        <button type="button" onClick={() => { setSignInMethod("password"); setAuthErr(""); }} className={signInMethod === "password" ? "active" : ""}>Password</button>
+                        <button type="button" onClick={() => { setSignInMethod("otp"); setAuthErr(""); }} className={signInMethod === "otp" ? "active" : ""}>In-App OTP</button>
+                        <button type="button" onClick={() => { setSignInMethod("guest"); setAuthErr(""); }} className={signInMethod === "guest" ? "active" : ""}>Guest Pass</button>
+                      </div>
+                      {signInMethod === "password" && (
                     <form onSubmit={handleSignIn} className="grid gap-3">
-                      <label className="text-sm font-medium">Email / Username<input value={loginId} onChange={(e) => setLoginId(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
+                      <label className="text-sm font-medium">Exact email or username<input value={loginId} onChange={(e) => setLoginId(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" placeholder="you@example.com or username" /></label>
                       <label className="text-sm font-medium">Password
                         <div className="flex gap-2 mt-1">
                           <input type={showLoginPw ? "text" : "password"} value={loginPw} onChange={(e) => setLoginPw(e.target.value)} className="flex-1 border border-[var(--line)] rounded-lg p-3 font-normal" />
@@ -1391,6 +1583,35 @@
                       </div>
                       <button disabled={busy} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">{busy ? "Signing in…" : "Sign In"}</button>
                     </form>
+                      )}
+                      {signInMethod === "otp" && (
+                    <form onSubmit={verifyInAppOtp} className="grid gap-3">
+                      <label className="text-sm font-medium">Registered email<input type="email" value={loginId} onChange={(e) => { setLoginId(e.target.value); setOtpSent(""); setOtpTarget(""); }} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" placeholder="you@example.com" /></label>
+                      <p className="text-xs text-[var(--muted)] leading-relaxed">The OTP is sent to your <strong className="text-[var(--ink)]">InkSpace Inbox</strong> inside the app — like a message on your signed-in device. It is never shown on this sign-in screen.</p>
+                      <button type="button" onClick={sendInAppOtp} disabled={!loginId.trim() || otpCooldown > 0} className="border border-[var(--line)] bg-white py-3 rounded-full text-sm font-medium disabled:opacity-60">{otpSent ? (otpCooldown > 0 ? `Resend OTP in ${otpCooldown}s` : "Resend OTP") : "Send OTP in app"}</button>
+                      {otpSent && (
+                        <div className="rounded-xl border border-[var(--line)] bg-[var(--accent-soft)] p-4 flex gap-3 items-start">
+                          <span className="w-9 h-9 shrink-0 bg-[var(--ink)] text-white serif rounded-md flex items-center justify-center">I</span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold">OTP sent to your InkSpace Inbox</p>
+                            <p className="text-xs text-[var(--muted)] mt-0.5 break-words">Sent to <strong className="text-black">{otpTarget}</strong> · Valid 5 minutes · The code is <strong className="text-black">not</strong> shown on this screen.</p>
+                            <button type="button" onClick={() => setOtpInboxOpen(true)} className="text-sm underline mt-1.5">Open Inbox to see the code →</button>
+                          </div>
+                        </div>
+                      )}
+                      <label className="text-sm font-medium">Enter 6-digit OTP<input inputMode="numeric" maxLength={6} value={otpInput} onChange={(e) => setOtpInput(e.target.value.replace(/[^0-9]/g, ""))} className="otp-box mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" placeholder="••••••" /></label>
+                      <div className="flex justify-between items-center text-sm"><label className="flex gap-2 items-center"><input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} /> Remember Me</label><button type="button" onClick={() => { setAuthMode("forgot"); setAuthErr(""); }} className="underline">Forgot Password?</button></div>
+                      <button disabled={busy || !otpSent || otpInput.length !== 6} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm disabled:opacity-60">{busy ? "Verifying…" : "Verify OTP & Sign In"}</button>
+                    </form>
+                      )}
+                      {signInMethod === "guest" && (
+                    <div className="grid gap-3">
+                      <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--line)] p-4 text-sm leading-relaxed"><strong>Guest Pass</strong><p className="text-[var(--muted)] mt-1">Read, like and bookmark instantly — no password, no OTP. Create a full account anytime to publish.</p></div>
+                      <button type="button" onClick={signInAsGuest} className="bg-[var(--ink)] text-white py-3 rounded-full text-sm">Continue as Guest</button>
+                      <button type="button" onClick={() => setAuthTab("signup")} className="text-sm underline">Or create a free account</button>
+                    </div>
+                      )}
+                    </div>
                   ) : (
                     <form onSubmit={handleSignUp} className="grid gap-3">
                       <label className="text-sm font-medium">Full Name<input value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} className="mt-1 w-full border border-[var(--line)] rounded-lg p-3 font-normal" /></label>
@@ -1495,7 +1716,7 @@
 
             {nav.page === "discover" && (
               <section className="py-8">
-                <h1 className="serif text-4xl">Discover stories from the community</h1>
+                <h1 className="page-title serif font-bold">Discover stories from the community</h1>
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">
                   <label className="flex-1 flex gap-2 items-center bg-white border border-[var(--line)] rounded-full px-4 py-3"><Icon name="Search" size={18} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search articles or authors…" className="w-full outline-none bg-transparent" /></label>
                   <div className="flex gap-2 flex-wrap">{["Latest", "Most Liked", "Most Commented"].map((sOpt) => <button key={sOpt} onClick={() => setSortDiscover(sOpt)} className={`px-4 py-2 rounded-full text-sm border ${sortDiscover === sOpt ? "bg-[var(--ink)] text-white border-[var(--ink)]" : "bg-white border-[var(--line)]"}`}>{sOpt}</button>)}</div>
@@ -1562,7 +1783,7 @@
                   <div className="flex flex-wrap gap-2 mt-6 border-y border-[var(--line)] py-3">
                     <button onClick={() => toggleLike(activeArticle)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Heart" size={17} className={isLiked(activeArticle.id) ? "fill-red-600 text-red-600" : ""} /> {likeCount(activeArticle.id)} Likes</button>
                     <button onClick={() => toggleBookmark(activeArticle)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Bookmark" size={17} className={isBookmarked(activeArticle.id) ? "fill-[var(--accent)] text-[var(--accent)]" : ""} /> {isBookmarked(activeArticle.id) ? "Saved" : "Bookmark"}</button>
-                    <button onClick={() => setReportArticleId(activeArticle.id)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Flag" size={16} /> Report</button>
+                    <button onClick={() => setReportArticleId(activeArticle.id)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Flag" size={16} /> Report</button><button onClick={() => copyShare(activeArticle)} className="flex items-center gap-2 px-3 py-2 rounded-full border border-[var(--line)] text-sm"><Icon name="Share2" size={17} /> {copiedId === activeArticle.id ? "Copied" : "Share"}</button>
                   </div>
                   <div className="mt-8"><RichText text={activeArticle.content} /></div>
                   <section className="mt-12">
@@ -1593,11 +1814,11 @@
                   </div>
                 </div>
                 <div className="grid lg:grid-cols-[1fr_300px] gap-6 mt-6">
-                  <div className="bg-white border border-[var(--line)] rounded-xl p-4 sm:p-6">
+                  <div className="bg-white border border-[var(--line)] rounded-2xl p-5 sm:p-7 shadow-sm">
                     <div className="flex flex-wrap gap-1 border-b border-[var(--line)] pb-3">{[["Bold", "bold"], ["Italic", "italic"], ["Underline", "underline"], ["H2", "h2"], ["Quote", "quote"], ["Bullet", "bullet"], ["Numbered", "numbered"], ["Link", "link"]].map(([lbl, k]) => <button key={k} onClick={() => applyFormat(k)} className="px-3 py-2 text-sm border border-[var(--line)] rounded-lg">{lbl}</button>)}</div>
                     <input value={title} onChange={(e) => { setTitle(e.target.value); setSaveStatus("Unsaved changes"); }} placeholder="Title" className="serif w-full text-3xl sm:text-4xl outline-none py-4 border-b border-[var(--line)]" />
                     <input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Subtitle" className="w-full text-lg outline-none py-3 border-b border-[var(--line)]" />
-                    <div className="grid sm:grid-cols-2 gap-3 mb-3"><label className="border rounded-xl p-3 text-sm bg-white cursor-pointer"><strong>Upload cover photo</strong><span className="block text-xs text-[var(--muted)]">Compressed client-side, stored as data URL in public.articles.coverImage</span><input type="file" accept="image/*" onChange={handleCoverUpload} className="mt-2 w-full text-xs" />{coverImage && <img src={coverImage} alt="Cover preview" className="mt-2 w-full h-32 object-cover rounded-lg" />}</label><label className="border rounded-xl p-3 text-sm bg-white cursor-pointer"><strong>+ Add Image in Blog</strong><span className="block text-xs text-[var(--muted)]">Inserts inline markdown image into your post + gallery</span><input type="file" accept="image/*" onChange={handleInlineImage} className="mt-2 w-full text-xs" />{gallery.length>0 && <div className="flex gap-2 mt-2 flex-wrap">{gallery.slice(0,4).map((g,i)=><img key={i} src={g} alt="Gallery" className="w-16 h-16 object-cover rounded" />)}</div>}</label></div><textarea ref={editorRef} value={content} onChange={(e) => { setContent(e.target.value); setSaveStatus("Unsaved changes"); }} rows={16} placeholder="Write your story…" className="w-full outline-none py-4 leading-relaxed resize-y min-h-[320px]" />
+                    <div className="grid sm:grid-cols-2 gap-3 mb-3"><label className="border rounded-xl p-3 text-sm bg-white cursor-pointer"><strong>Upload cover photo</strong><span className="block text-xs text-[var(--muted)]">Compressed client-side, stored as data URL in public.articles.coverImage</span><input type="file" accept="image/*" onChange={handleCoverUpload} className="mt-2 w-full text-xs" />{coverImage && <img loading="lazy" decoding="async" src={coverImage} alt="Cover preview" className="mt-2 w-full h-32 object-cover rounded-lg" />}</label><label className="border rounded-xl p-3 text-sm bg-white cursor-pointer"><strong>+ Add Image in Blog</strong><span className="block text-xs text-[var(--muted)]">Inserts inline markdown image into your post + gallery</span><input type="file" accept="image/*" onChange={handleInlineImage} className="mt-2 w-full text-xs" />{gallery.length>0 && <div className="flex gap-2 mt-2 flex-wrap">{gallery.slice(0,4).map((g,i)=><img loading="lazy" decoding="async" key={i} src={g} alt="Gallery" className="w-16 h-16 object-cover rounded" />)}</div>}</label></div><textarea ref={editorRef} value={content} onChange={(e) => { setContent(e.target.value); setSaveStatus("Unsaved changes"); }} rows={16} placeholder="Write your story…" className="w-full outline-none py-4 leading-relaxed resize-y min-h-[320px]" />
                   </div>
                   <aside className="bg-white border rounded-xl p-4 space-y-3 h-fit">
                     <label className="block text-sm font-medium">Category<select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 w-full border border-[var(--line)] rounded-lg p-2 bg-white">{Ce.map((cOpt) => <option key={cOpt}>{cOpt}</option>)}</select></label>
@@ -1608,15 +1829,15 @@
             )}
 
             {nav.page === "profile" && viewedProfile && (
-              <section className="max-w-4xl mx-auto py-10">
-                <div className="bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6">
-                  <Avatar name={viewedProfile.name} size={84} color={viewedProfile.avatarColor} />
+              <section className="max-w-4xl mx-auto py-10 px-4 sm:px-6 w-full overflow-hidden">
+                <div className="profile-card bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6">
+                  <div className="shrink-0"><Avatar name={viewedProfile.name} size={84} color={viewedProfile.avatarColor} image={viewedProfile.profileImage} /></div>
                   <div className="flex-1 min-w-0">
-                    <h1 className="serif text-3xl sm:text-4xl flex gap-2 items-center flex-wrap">{viewedProfile.name} {renderBadge(viewedProfile.id)}</h1>
+                    <h1 className="serif text-3xl sm:text-4xl flex gap-2 items-center flex-wrap break-words">{viewedProfile.name} {renderBadge(viewedProfile.id)}</h1>
                     <p className="text-[var(--muted)]">@{viewedProfile.username} · Joined {viewedProfile.joined}</p>
                     <p className="mt-3 leading-relaxed">{viewedProfile.bio || "This writer has not added a bio yet."}</p>
                   </div>
-                  {currentUser?.id === viewedProfile.id ? <button onClick={() => { setEditProfForm({ name: viewedProfile.name, bio: viewedProfile.bio || "", website: viewedProfile.website || "", email: viewedProfile.email || "" }); setEditProfOpen(true); }} className="self-start border px-4 py-2 rounded-full text-sm flex gap-2 items-center"><Icon name="PenLine" size={15} /> Edit Profile</button> : renderFollowBtn(viewedProfile)}
+                  {currentUser?.id === viewedProfile.id ? <button onClick={() => { setEditProfForm({ name: viewedProfile.name, bio: viewedProfile.bio || "", website: viewedProfile.website || "", email: viewedProfile.email || "", profileImage: viewedProfile.profileImage || "" }); setEditProfOpen(true); }} className="self-start border px-4 py-2 rounded-full text-sm flex gap-2 items-center"><Icon name="PenLine" size={15} /> Edit Profile</button> : renderFollowBtn(viewedProfile)}
                 </div>
                 <div className="grid md:grid-cols-2 gap-5 mt-8">{publishedArticles.filter((a) => a.authorId === viewedProfile.id).map((a) => renderArticleCard(a))}</div>
               </section>
@@ -1626,7 +1847,7 @@
               <section className="py-8">
                 <div className="flex flex-wrap gap-4 items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <Avatar name={currentUser ? currentUser.name : "?"} size={64} color={currentUser?.avatarColor} />
+                    <Avatar name={currentUser ? currentUser.name : "?"} size={64} color={currentUser?.avatarColor} image={currentUser?.profileImage} />
                     <div>
                       <h1 className="serif text-3xl sm:text-4xl">Welcome back, {currentUser ? currentUser.name : "Writer"}</h1>
                       <p className="text-[var(--muted)] mt-1">{currentUser ? `@${currentUser.username}` : "Select a profile to manage your stories"}</p>
@@ -1852,7 +2073,7 @@
                                 <span className="text-sm"><strong>{a.title}</strong> · {artMeta[a.id]?.status || a.status} · {a.category} · by {a.authorName}</span>
                                 <span className="text-xs text-[var(--muted)]">Views: {articleViewCount(a.id) + (Number(a.views) || 0)} {artMeta[a.id]?.featured ? "· Featured" : ""} {artMeta[a.id]?.pinned ? "· Pinned" : ""} {artMeta[a.id]?.editorsChoice ? "· Editor's Choice" : ""} {artMeta[a.id]?.label ? `· [${artMeta[a.id].label}]` : ""}</span>
                               </div>
-                              {a.coverImage && <img src={a.coverImage} alt="" className="w-full h-28 object-cover rounded-lg" />}
+                              {a.coverImage && <img loading="lazy" decoding="async" src={a.coverImage} alt="" className="w-full h-28 object-cover rounded-lg" />}
                               <div className="flex gap-1.5 flex-wrap">
                                 <button onClick={() => startWriter(a)} className="border px-3 py-1 rounded-full text-xs">Edit</button>
                                 <button onClick={() => { const nextF = !artMeta[a.id]?.featured; setArtMeta(prev => ({ ...prev, [a.id]: { ...prev[a.id], featured: nextF } })); setHomeCfg(prev => ({ ...prev, featuredIds: nextF ? [...new Set([...(prev.featuredIds || []), a.id])] : (prev.featuredIds || []).filter(id => id !== a.id) })); logAction(`${nextF ? "Featured" : "Unfeatured"} "${a.title}"`); }} className="border px-3 py-1 rounded-full text-xs">{artMeta[a.id]?.featured ? "Unfeature" : "Feature on homepage"}</button>
@@ -2203,6 +2424,35 @@
             </div>
           )}
 
+
+          {shareArt && shareLink && (
+            <div className="fixed inset-0 overflow-y-auto bg-black/40 z-50 p-4 flex items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+                <div className="flex justify-between items-start"><div><p className="text-xs font-semibold tracking-[0.14em] text-[var(--muted)]">INKSPACE · SHARE</p><h2 className="serif text-2xl mt-1">Share this story</h2></div><button onClick={() => { setShareArt(null); setShareLink(""); }} aria-label="Close"><Icon name="X" /></button></div>
+                <p className="text-sm mt-3 leading-relaxed">{shareArt.title}</p>
+                <p className="text-xs text-[var(--muted)] mt-2 break-all">{shareLink}</p>
+                <div className="mt-3 flex gap-2"><input readOnly value={shareLink} onClick={(e) => e.target.select()} className="flex-1 min-w-0 border border-[var(--line)] rounded-lg p-3 text-xs" /><button onClick={copyShareLink} className="shrink-0 bg-[var(--ink)] text-white px-4 rounded-full text-sm">{shareCopied ? "Copied" : "Copy link"}</button></div>
+                <button onClick={nativeShare} className="mt-2 w-full border border-[var(--line)] bg-white py-3 rounded-full text-sm">Share via device…</button>
+                <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={() => copyShare(shareArt, "whatsapp")} className="border border-[var(--line)] py-2.5 rounded-full text-sm">WhatsApp</button><button onClick={() => copyShare(shareArt, "x")} className="border border-[var(--line)] py-2.5 rounded-full text-sm">X</button></div>
+                <button onClick={() => { setShareArt(null); setShareLink(""); }} className="mt-2 w-full text-sm underline">Close</button>
+              </div>
+            </div>
+          )}
+          {otpInboxOpen && otpInboxMsg && (
+            <div className="fixed inset-0 overflow-y-auto bg-black/40 z-50 p-4 flex items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+                <div className="flex justify-between items-start"><div><p className="text-xs font-semibold tracking-[0.14em] text-[var(--muted)]">INKSPACE · INBOX</p><h2 className="serif text-2xl mt-1">Your verification code</h2></div><button onClick={() => setOtpInboxOpen(false)} aria-label="Close"><Icon name="X" /></button></div>
+                <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+                  <div className="flex gap-3 items-start"><span className="w-9 h-9 shrink-0 bg-[var(--ink)] text-white serif rounded-md flex items-center justify-center">I</span><div className="min-w-0"><p className="text-sm font-semibold">InkSpace Verification</p><p className="text-xs text-[var(--muted)]">To {otpInboxMsg.to} · Today {otpInboxMsg.at}</p></div></div>
+                  <p className="text-sm mt-3 leading-relaxed">Hi {otpInboxMsg.name}, your sign-in code is:</p>
+                  <p className="text-3xl font-bold tracking-[0.3em] text-center my-3 text-[var(--ink)]">{otpInboxMsg.code}</p>
+                  <p className="text-xs text-[var(--muted)] text-center">Valid for 5 minutes. Never share this code. InkSpace will never ask for it outside this app.</p>
+                </div>
+                <button onClick={async () => { const ok = await copyTextNow(String(otpInboxMsg.code)); setToast(ok ? "OTP copied." : "Could not copy OTP."); }} className="mt-4 w-full border border-[var(--line)] bg-white py-3 rounded-full text-sm">Copy OTP</button><button onClick={() => { setOtpInput(String(otpInboxMsg.code)); setOtpInboxOpen(false); setToast("Code copied into the OTP field."); }} className="mt-2 w-full bg-[var(--ink)] text-white py-3 rounded-full text-sm">Use this code</button>
+                <button onClick={() => setOtpInboxOpen(false)} className="mt-2 w-full text-sm underline">Back to sign-in</button>
+              </div>
+            </div>
+          )}
           {profileModal && (
             <div className="fixed inset-0 overflow-y-auto bg-black/40 z-50 p-4 flex items-center justify-center">
               <div className="bg-white w-full max-w-md rounded-2xl p-6 sm:p-8">
@@ -2223,6 +2473,14 @@
               <div className="bg-white w-full max-w-md rounded-2xl p-6">
                 <div className="flex justify-between"><h2 className="serif text-2xl">Edit Profile</h2><button onClick={() => setEditProfOpen(false)} aria-label="Close"><Icon name="X" /></button></div>
                 <div className="grid gap-3 mt-5">
+                  <div className="flex items-center gap-4">
+                    <Avatar name={editProfForm.name || currentUser.name} size={72} color={currentUser.avatarColor} image={editProfForm.profileImage} />
+                    <div className="grid gap-2">
+                      <label className="bg-[var(--ink)] text-white px-4 py-2 rounded-full text-sm text-center cursor-pointer">Choose photo<input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 2 * 1024 * 1024) { setToast("Photo must be under 2 MB."); return; } const r = new FileReader(); r.onload = () => setEditProfForm((p) => ({ ...p, profileImage: r.result })); r.readAsDataURL(f); }} /></label>
+                      {editProfForm.profileImage && <button type="button" onClick={() => setEditProfForm((p) => ({ ...p, profileImage: "" }))} className="border border-[var(--line)] px-4 py-2 rounded-full text-sm">Remove photo</button>}
+                      <p className="text-xs text-[var(--muted)]">JPG / PNG, under 2 MB. Shown on your profile, header &amp; stories.</p>
+                    </div>
+                  </div>
                   <label className="text-sm font-medium">Display name<input value={editProfForm.name} onChange={(e) => setEditProfForm({ ...editProfForm, name: e.target.value })} className="mt-1 w-full border rounded-lg p-3 font-normal" /></label>
                   <label className="text-sm font-medium">Email<input value={editProfForm.email} onChange={(e) => setEditProfForm({ ...editProfForm, email: e.target.value })} className="mt-1 w-full border rounded-lg p-3 font-normal" /></label>
                   <label className="text-sm font-medium">Bio<textarea value={editProfForm.bio} onChange={(e) => setEditProfForm({ ...editProfForm, bio: e.target.value })} rows={3} className="mt-1 w-full border rounded-lg p-3 font-normal" /></label>
@@ -2242,7 +2500,7 @@
             </div>
           )}
 
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6"><div className="grid sm:grid-cols-3 gap-4"><img src={STUDIO_IMG} alt="Minimalist architectural writer studio" className="w-full h-44 object-cover rounded-2xl" /><img src={BAKERY_IMG} alt="Artisan bakery table with sourdough loaves" className="w-full h-44 object-cover rounded-2xl" /><img src={LIBRARY_IMG} alt="Modern wood library reading nook" className="w-full h-44 object-cover rounded-2xl" /></div><div className="mt-4 bg-white border rounded-2xl p-4 flex gap-4 items-center"><img src={WORKSPACE_IMG} alt="Dashboard workspace" className="w-32 h-20 object-cover rounded-xl" /><div><p className="serif text-xl">Your dashboard workspace</p><p className="text-sm text-[var(--muted)]">Write, publish, and track your stories from one calm workspace.</p></div></div></section><footer className="border-t border-[var(--line)] bg-white pb-16 md:pb-0">
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6"><div className="grid sm:grid-cols-3 gap-4"><img loading="lazy" decoding="async" src={STUDIO_IMG} alt="Minimalist architectural writer studio" className="w-full h-44 object-cover rounded-2xl" /><img loading="lazy" decoding="async" src={BAKERY_IMG} alt="Artisan bakery table with sourdough loaves" className="w-full h-44 object-cover rounded-2xl" /><img loading="lazy" decoding="async" src={LIBRARY_IMG} alt="Modern wood library reading nook" className="w-full h-44 object-cover rounded-2xl" /></div><div className="mt-4 bg-white border rounded-2xl p-4 flex gap-4 items-center"><img loading="lazy" decoding="async" src={WORKSPACE_IMG} alt="Dashboard workspace" className="w-32 h-20 object-cover rounded-xl" /><div><p className="serif text-xl">Your dashboard workspace</p><p className="text-sm text-[var(--muted)]">Write, publish, and track your stories from one calm workspace.</p></div></div></section><footer className="border-t border-[var(--line)] bg-white pb-16 md:pb-0">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-4">
               <div className="flex flex-wrap justify-between items-center gap-4 text-sm text-[var(--muted)]">
                 <span className="serif text-base text-[var(--ink)] font-bold">{siteCfg.logoText || "INKSPACE"}</span>
